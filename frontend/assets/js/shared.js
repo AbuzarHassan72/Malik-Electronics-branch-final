@@ -866,34 +866,183 @@ function setupSidebarAndHeader(appState) {
     sidebarFooter.insertBefore(ownerCard, sidebarFooter.firstChild);
   }
 
-  // Inject Mobile Responsive Top Bar & Drawer Backdrop
-  if (!document.getElementById('malik-mobile-topbar') && document.querySelector('.app-shell')) {
-    const mobileBar = document.createElement('div');
-    mobileBar.id = 'malik-mobile-topbar';
-    mobileBar.className = 'mobile-topbar no-print';
-    const branchName = appState?.current_branch?.name || 'Main Branch';
-    mobileBar.innerHTML = `
-      <button type="button" class="mobile-menu-btn" id="btn-open-mobile-drawer">
-        <span>&#9776;</span> <span>Menu</span>
-      </button>
-      <div style="font-weight: 900; font-size: 1rem; letter-spacing: -0.01em;">Malik Electronic</div>
-      <div style="font-size: 0.75rem; background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 99px; font-weight: 700;">
-        ${escapeHtml(branchName)}
-      </div>
-    `;
-    document.body.insertBefore(mobileBar, document.body.firstChild);
+  // Inject Binance-Style Mobile Top Bar, Bottom Nav & More Sheet
+  if (document.querySelector('.app-shell')) {
+    const branchesAll = appState?.branches || [];
+    const activeBranchId = String(appState?.current_branch?.id || getActiveBranchCookie() || (branchesAll[0]?.id ?? '1'));
+    const branchName = appState?.current_branch?.name || (branchesAll.find(b => String(b.id) === activeBranchId)?.name) || 'Main Branch';
 
-    const backdrop = document.createElement('div');
-    backdrop.className = 'sidebar-backdrop no-print';
-    backdrop.id = 'malik-sidebar-backdrop';
-    document.body.appendChild(backdrop);
+    // 4A. Compact 54px Sticky Mobile Top Bar
+    if (!document.getElementById('malik-mobile-topbar')) {
+      const mobileBar = document.createElement('header');
+      mobileBar.id = 'malik-mobile-topbar';
+      mobileBar.className = 'mobile-topbar no-print';
+      const branchOpts = branchesAll.length
+        ? branchesAll.map(b => `<option value="${b.id}" ${String(b.id) === activeBranchId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')
+        : `<option value="${escapeHtml(activeBranchId)}">${escapeHtml(branchName)}</option>`;
+      const lockSvg = UI.priceUnlocked
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      mobileBar.innerHTML = `
+        <a class="app-top-brand" href="/dashboard">
+          <span class="app-top-logo">ME</span>
+          <span class="app-top-title">Malik ERP</span>
+        </a>
+        <div class="app-top-actions">
+          <select id="mobile-branch-switcher" class="app-branch-pill-select" aria-label="Switch Branch">${branchOpts}</select>
+          <button type="button" id="mobile-price-lock-btn" class="app-lock-icon-btn ${UI.priceUnlocked ? 'unlocked' : ''}" aria-label="${UI.priceUnlocked ? 'Lock prices' : 'Unlock prices'}" title="${UI.priceUnlocked ? 'Lock prices' : 'Unlock prices'}">
+            ${lockSvg}
+          </button>
+        </div>
+      `;
+      document.body.insertBefore(mobileBar, document.body.firstChild);
 
-    document.getElementById('btn-open-mobile-drawer')?.addEventListener('click', () => {
-      document.body.classList.toggle('mobile-nav-open');
-    });
-    backdrop.addEventListener('click', () => {
-      document.body.classList.remove('mobile-nav-open');
-    });
+      document.getElementById('mobile-branch-switcher')?.addEventListener('change', (e) => {
+        document.cookie = `malik_branch_id=${e.target.value}; path=/; max-age=31536000`;
+        window.location.reload();
+      });
+      document.getElementById('mobile-price-lock-btn')?.addEventListener('click', () => {
+        openPriceSecurityModal(UI.priceUnlocked ? 'lock' : 'unlock');
+      });
+    }
+
+    // 4B. Existing sidebar backdrop (kept safe for fallback)
+    if (!document.getElementById('malik-sidebar-backdrop')) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'sidebar-backdrop no-print';
+      backdrop.id = 'malik-sidebar-backdrop';
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', () => {
+        document.body.classList.remove('mobile-nav-open');
+      });
+    }
+
+    // 4C. Binance-Style Fixed Bottom Navigation Bar (5 slots)
+    if (!document.getElementById('malik-bottom-nav')) {
+      const isHome = path === '/' || path.startsWith('/dashboard');
+      const isStocks = path.startsWith('/stocks');
+      const isSales = path.startsWith('/sales');
+      const isHistory = path.startsWith('/history');
+      const isMore = path.startsWith('/inventory') || path.startsWith('/category/') || path.startsWith('/purchases') || path.startsWith('/accounts');
+
+      const bnav = document.createElement('nav');
+      bnav.id = 'malik-bottom-nav';
+      bnav.className = 'no-print';
+      bnav.setAttribute('aria-label', 'Primary App Navigation');
+      bnav.innerHTML = `
+        <a class="bnav-item ${isHome ? 'active' : ''}" href="/dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.8"/></svg>
+          <span>Home</span>
+        </a>
+        <a class="bnav-item ${isStocks ? 'active' : ''}" href="/stocks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Stocks</span>
+        </a>
+        <a class="bnav-item bnav-center ${isSales ? 'active' : ''}" href="/sales">
+          <span class="bnav-center-fab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          </span>
+          <span>Sales</span>
+        </a>
+        <a class="bnav-item ${isHistory ? 'active' : ''}" href="/history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>History</span>
+        </a>
+        <button type="button" class="bnav-item ${isMore ? 'active' : ''}" id="btn-open-more-sheet" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>More</span>
+        </button>
+      `;
+      document.body.appendChild(bnav);
+    }
+
+    // 4D. Native Android "More" Bottom Sheet
+    if (!document.getElementById('malik-more-sheet')) {
+      const sheetBackdrop = document.createElement('div');
+      sheetBackdrop.id = 'malik-more-backdrop';
+      sheetBackdrop.className = 'no-print';
+      document.body.appendChild(sheetBackdrop);
+
+      const sheet = document.createElement('div');
+      sheet.id = 'malik-more-sheet';
+      sheet.className = 'no-print';
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      sheet.setAttribute('aria-label', 'More menu');
+
+      const catActive = path.startsWith('/inventory') || path.startsWith('/category/');
+      const purActive = path.startsWith('/purchases');
+      const accActive = path.startsWith('/accounts');
+      const branchPills = branchesAll.length > 1
+        ? `<div class="sheet-section-label">Switch Branch</div>
+           <div class="sheet-branch-pills">
+             ${branchesAll.map(b => `<button type="button" class="sheet-branch-btn ${String(b.id) === activeBranchId ? 'active' : ''}" data-sheet-branch="${b.id}">${escapeHtml(b.name)}</button>`).join('')}
+           </div>`
+        : '';
+
+      sheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-profile-row">
+          <div class="sheet-profile-left">
+            <div class="sheet-avatar">MA</div>
+            <div>
+              <div class="sheet-owner-name">${escapeHtml(OWNER_NAME)}</div>
+              <div class="sheet-owner-branch">${escapeHtml(branchName)}</div>
+            </div>
+          </div>
+          <button type="button" class="sheet-close-btn" id="btn-close-more-sheet" aria-label="Close">&times;</button>
+        </div>
+        <div class="sheet-section-label">Workspace</div>
+        <div class="sheet-grid">
+          <a class="sheet-tile ${catActive ? 'active' : ''}" href="/inventory">
+            <span class="sheet-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            <span>Categories &amp; Places</span>
+          </a>
+          <a class="sheet-tile ${purActive ? 'active' : ''}" href="/purchases">
+            <span class="sheet-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+            <span>Purchases</span>
+          </a>
+          <a class="sheet-tile ${accActive ? 'active' : ''}" href="/accounts">
+            <span class="sheet-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+            <span>Accounts</span>
+          </a>
+          <button type="button" class="sheet-tile" id="btn-sheet-price-toggle">
+            <span class="sheet-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <span>${UI.priceUnlocked ? 'Lock Prices' : 'Unlock Prices'}</span>
+          </button>
+        </div>
+        ${branchPills}
+        <button type="button" class="sheet-logout-btn" id="btn-sheet-logout" data-logout>Logout</button>
+      `;
+      document.body.appendChild(sheet);
+
+      const closeMore = () => {
+        document.body.classList.remove('more-sheet-open');
+        document.getElementById('btn-open-more-sheet')?.setAttribute('aria-expanded', 'false');
+      };
+
+      document.getElementById('btn-open-more-sheet')?.addEventListener('click', () => {
+        const opening = !document.body.classList.contains('more-sheet-open');
+        document.body.classList.toggle('more-sheet-open', opening);
+        document.getElementById('btn-open-more-sheet')?.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      });
+      sheetBackdrop.addEventListener('click', closeMore);
+      document.getElementById('btn-close-more-sheet')?.addEventListener('click', closeMore);
+      document.getElementById('btn-sheet-price-toggle')?.addEventListener('click', () => {
+        closeMore();
+        openPriceSecurityModal(UI.priceUnlocked ? 'lock' : 'unlock');
+      });
+      sheet.querySelectorAll('[data-sheet-branch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.cookie = `malik_branch_id=${btn.dataset.sheetBranch}; path=/; max-age=31536000`;
+          window.location.reload();
+        });
+      });
+      document.getElementById('btn-sheet-logout')?.addEventListener('click', () => {
+        closeMore();
+        SessionManager.forceLogout('manual');
+      });
+    }
   }
 
   // Setup header tools (Branch switcher + Unlock/Lock prices button)

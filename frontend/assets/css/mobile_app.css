@@ -1,0 +1,931 @@
+/* ==========================================================================
+   MALIK ELECTRONIC ERP — NATIVE ANDROID / BINANCE-STYLE MOBILE SHELL (v37)
+   Loaded LAST on every page for clean mobile layout & zero horizontal scroll
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Prevent horizontal overflow globally */
+html,
+body {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Stop mid-word splitting like "Companie / s" or "Categ / ories" */
+h1, h2, h3, h4,
+.page-title,
+.section-title,
+.company-tile-title,
+.record-title,
+.roz-filter-title,
+.roz-day-title,
+.series-group-title,
+.stock-series-header h4 {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+
+/* Hide mobile-only chrome on desktop */
+#malik-mobile-topbar,
+#malik-bottom-nav,
+#malik-more-sheet,
+#malik-more-backdrop {
+  display: none;
+}
+
+/* Make History filter chips/tabs wrap cleanly on narrow & tablet screens */
+.roz-tabs-bar {
+  display: flex;
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  gap: 6px !important;
+}
+
+/* ==========================================================================
+   MOBILE & TABLET APP EXPERIENCE (<= 960px)
+   ========================================================================== */
+@media screen and (max-width: 960px) {
+  body {
+    background: #f1f5f9 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Hard-constrain containers so nothing pushes past viewport width */
+  .app-shell,
+  .main-area,
+  .hero-banner,
+  .card,
+  .company-model-section,
+  .series-group-block,
+  .stock-company-block,
+  .stock-category-block,
+  .stock-series-group,
+  .model-browser-card,
+  .roz-filter-card,
+  .roz-results-card,
+  .roz-day-block,
+  .record-card,
+  .sales-grid,
+  .filter-grid,
+  .single-line-filters {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .app-shell {
+    display: block !important;
+    overflow-x: clip !important;
+    min-height: 100vh !important;
+  }
+
+  .main-area > *,
+  .card > *,
+  .hero-banner > *,
+  .section-banner > *,
+  .section-title-row > *,
+  .model-brand-row > *,
+  .company-tile > *,
+  .company-tile-head > *,
+  .stock-category-head > *,
+  .stock-series-header > *,
+  .series-group-head > *,
+  .auto-grid > *,
+  .filter-grid > *,
+  .single-line-filters > *,
+  .field {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .main-area {
+    padding: 66px 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  /* Prevent native controls & inputs from overflowing or zooming awkwardly */
+  input,
+  select,
+  textarea {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="datetime-local"],
+  textarea {
+    font-size: 16px !important;
+  }
+
+  select {
+    font-size: 14px !important;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  /* Hide desktop sidebar & redundant header controls on mobile */
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: min(84vw, 300px) !important;
+    z-index: 1200 !important;
+    transform: translateX(-105%) !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  body.mobile-nav-open .sidebar {
+    transform: translateX(0) !important;
+  }
+
+  #global-header-controls,
+  .top-badge[data-user-name] {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     1. SLEEK STICKY MOBILE TOP BAR (BINANCE-STYLE, 54px)
+     ------------------------------------------------------------------------ */
+  #malik-mobile-topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: calc(54px + env(safe-area-inset-top, 0px)) !important;
+    padding: env(safe-area-inset-top, 0px) 12px 0 !important;
+    background: #0b1120 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+    box-shadow: 0 2px 12px rgba(2, 6, 23, 0.22) !important;
+    z-index: 950 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .app-top-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #ffffff;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .app-top-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+    border: 1.5px solid #facc15;
+    color: #facc15;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .app-top-title {
+    font-size: 0.94rem;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .app-branch-pill-select {
+    appearance: none;
+    -webkit-appearance: none;
+    max-width: 128px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 22px 0 10px !important;
+    border-radius: 99px !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    background: rgba(255, 255, 255, 0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 7px center !important;
+    color: #f8fafc !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    line-height: 30px !important;
+  }
+
+  .app-branch-pill-select option {
+    background: #0f172a;
+    color: #ffffff;
+  }
+
+  .app-lock-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    border-radius: 99px !important;
+    border: 1px solid rgba(250, 204, 21, 0.4) !important;
+    background: rgba(250, 204, 21, 0.14) !important;
+    color: #facc15 !important;
+    display: grid !important;
+    place-items: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+  }
+
+  .app-lock-icon-btn.unlocked {
+    border-color: rgba(74, 222, 128, 0.45) !important;
+    background: rgba(34, 197, 94, 0.18) !important;
+    color: #86efac !important;
+  }
+
+  .app-lock-icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. BINANCE-STYLE FIXED BOTTOM NAVIGATION BAR (5 SLOTS)
+     ------------------------------------------------------------------------ */
+  #malik-bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: end !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-top: 1px solid #e2e8f0 !important;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08) !important;
+    z-index: 960 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .bnav-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 4px 2px !important;
+    border: none !important;
+    background: transparent !important;
+    color: #64748b !important;
+    text-decoration: none !important;
+    font-size: 0.66rem !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    cursor: pointer !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s ease, transform 0.12s ease;
+  }
+
+  .bnav-item:active {
+    transform: scale(0.94);
+  }
+
+  .bnav-item svg {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+  }
+
+  .bnav-item.active {
+    color: #1d4ed8 !important;
+    font-weight: 850 !important;
+  }
+
+  .bnav-item.active svg {
+    stroke-width: 2.35;
+  }
+
+  /* Center raised POS / Sales action button (Binance-style center tab) */
+  .bnav-item.bnav-center {
+    position: relative;
+    padding-bottom: 4px !important;
+  }
+
+  .bnav-center-fab {
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    color: #facc15;
+    border: 3px solid #ffffff;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.35);
+    display: grid;
+    place-items: center;
+    margin-bottom: 2px;
+  }
+
+  .bnav-item.bnav-center.active .bnav-center-fab {
+    background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+  }
+
+  .bnav-center-fab svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. NATIVE ANDROID "MORE" BOTTOM SHEET
+     ------------------------------------------------------------------------ */
+  #malik-more-backdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(15, 23, 42, 0.5) !important;
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 1050 !important;
+  }
+
+  body.more-sheet-open #malik-more-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #malik-more-sheet {
+    display: block !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: #ffffff !important;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -10px 36px rgba(2, 6, 23, 0.24) !important;
+    transform: translateY(105%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1060 !important;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  body.more-sheet-open #malik-more-sheet {
+    transform: translateY(0);
+  }
+
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: #cbd5e1;
+    margin: 0 auto 12px;
+  }
+
+  .sheet-profile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 14px;
+  }
+
+  .sheet-profile-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .sheet-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #facc15;
+    font-weight: 900;
+    font-size: 0.9rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .sheet-owner-name {
+    font-size: 0.95rem;
+    font-weight: 850;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .sheet-owner-branch {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  .sheet-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 99px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sheet-section-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin: 2px 0 8px;
+  }
+
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .sheet-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .sheet-tile.active {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e40af;
+  }
+
+  .sheet-tile-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    display: grid;
+    place-items: center;
+    color: #1d4ed8;
+  }
+
+  .sheet-tile-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .sheet-branch-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .sheet-branch-btn {
+    padding: 10px 8px;
+    border-radius: 11px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 750;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .sheet-branch-btn.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #facc15;
+  }
+
+  .sheet-logout-btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: 12px;
+    border: 1px solid #fecaca;
+    background: #fff1f2;
+    color: #be123c;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. TYPOGRAPHY, HEADERS, CARDS & SECTION BANNERS (FIX ALL BROKEN WORDS)
+     ------------------------------------------------------------------------ */
+  .page-header {
+    padding: 4px 2px 10px !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .page-title {
+    font-size: 1.38rem !important;
+    font-weight: 850 !important;
+    line-height: 1.18 !important;
+    letter-spacing: -0.025em !important;
+    margin: 0 !important;
+  }
+
+  .page-subtitle {
+    font-size: 0.82rem !important;
+    line-height: 1.38 !important;
+    color: #64748b !important;
+    margin: 2px 0 0 !important;
+  }
+
+  /* Stack EVERY section banner & title row vertically so headings stay 100% wide */
+  .section-banner,
+  .section-title-row,
+  .section-head,
+  .stock-category-head,
+  .stock-series-header,
+  .series-group-head,
+  .stock-company-filter-bar,
+  .stocks-filter-head {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+
+  .section-title {
+    font-size: 1.12rem !important;
+    font-weight: 850 !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    white-space: normal !important;
+  }
+
+  .card,
+  .hero-banner {
+    padding: 14px !important;
+    border-radius: 16px !important;
+    margin-bottom: 12px !important;
+    overflow: hidden !important;
+  }
+
+  /* Compact Hero Action Buttons (No giant stacked pills on Inventory & Stocks) */
+  .hero-banner .inline-actions,
+  .page-header .inline-actions,
+  .card-header .inline-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+    width: 100% !important;
+  }
+
+  .hero-banner .inline-actions > button,
+  .hero-banner .inline-actions > a,
+  .section-banner .inline-actions > button,
+  .section-banner .inline-actions > a,
+  .section-title-row > button,
+  .section-title-row > a {
+    flex: 1 1 calc(50% - 4px) !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    font-size: 0.82rem !important;
+    font-weight: 800 !important;
+    border-radius: 11px !important;
+    text-align: center !important;
+    justify-content: center !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+  }
+
+  .hero-banner .inline-actions > button:last-child:nth-child(odd),
+  .hero-banner .inline-actions > a:last-child:nth-child(odd),
+  .section-banner .inline-actions > button:last-child:nth-child(odd) {
+    flex: 1 1 100% !important;
+  }
+
+  /* Crisp 2-col KPI cards on Dashboard & Category */
+  .auto-grid,
+  .kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .kpi-box {
+    padding: 12px !important;
+    border-radius: 14px !important;
+    min-height: 0 !important;
+  }
+
+  .kpi-box .label {
+    font-size: 0.7rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    color: #64748b !important;
+  }
+
+  .kpi-box .value {
+    font-size: 1.32rem !important;
+    font-weight: 900 !important;
+    line-height: 1.15 !important;
+    margin-top: 4px !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+
+  /* Crisp Company Tiles (Dashboard & Stocks) — zero overflow, crisp logo box */
+  #stocks-company-grid,
+  .company-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .company-tile {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 11px !important;
+    border-radius: 14px !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  .company-tile-head,
+  .model-brand-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .company-tile-head img,
+  .company-logo,
+  .model-brand-row img,
+  .category-visual {
+    flex-shrink: 0 !important;
+    object-fit: contain !important;
+  }
+
+  .company-tile-title {
+    font-size: 0.92rem !important;
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+  }
+
+  .company-tile-meta {
+    font-size: 0.72rem !important;
+    line-height: 1.3 !important;
+    color: #64748b !important;
+  }
+
+  /* Stocks page top filter bar ("FILTER: All Companies") */
+  #stocks-all-companies-btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 9px 14px !important;
+    border-radius: 11px !important;
+    font-size: 0.82rem !important;
+    min-height: 38px !important;
+    white-space: nowrap !important;
+  }
+
+  .stocks-filter-row,
+  .filter-bar,
+  .summary-strip,
+  #category-breakdown {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .summary-pill,
+  .chip {
+    font-size: 0.74rem !important;
+    padding: 4px 9px !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+
+  /* Category Quick Filter Tabs (3 equal pills on one crisp row) */
+  .cat-quick-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .cat-quick-tabs button {
+    padding: 8px 4px !important;
+    font-size: 0.73rem !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    min-height: 38px !important;
+    text-align: center !important;
+  }
+
+  /* History / Roznamcha: Zero horizontal scroll on Quick Range & Tabs */
+  .roz-quick-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .roz-quick-label {
+    grid-column: 1 / -1 !important;
+    margin: 0 0 2px !important;
+  }
+
+  .roz-preset-chip {
+    width: 100% !important;
+    text-align: center !important;
+    padding: 7px 4px !important;
+    font-size: 0.74rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .roz-tabs-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .roz-tab-btn {
+    padding: 6px 10px !important;
+    font-size: 0.76rem !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+  }
+
+  .roz-tab-btn.active {
+    border-color: #0f172a !important;
+    background: #0f172a !important;
+    color: #ffffff !important;
+  }
+
+  .roz-table-wrap {
+    overflow-x: visible !important;
+    width: 100% !important;
+  }
+
+  .roz-day-head {
+    padding: 10px 12px !important;
+    gap: 6px !important;
+  }
+
+  /* Dashboard / Category Card Action Strips */
+  .model-grid,
+  .category-grid,
+  .dashboard-category-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .model-browser-card,
+  .category-card {
+    padding: 14px !important;
+    border-radius: 15px !important;
+  }
+
+  .record-meta {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    font-size: 0.76rem !important;
+  }
+
+  /* Prevent generic tables (Accounts / Purchases) from overflowing body */
+  .table-wrap,
+  .table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Stocks mobile cards — zero overflow */
+  .stock-table-wrap {
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Android-style bottom-sheet modals on phones */
+@media screen and (max-width: 640px) {
+  .modal-backdrop.open {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .modal-backdrop.open .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    margin: 0 !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding: 16px 14px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+  }
+
+  .modal-header {
+    padding-bottom: 10px !important;
+  }
+
+  /* Tighten 2-col company tiles on ultra-narrow screens (<= 360px) */
+  #stocks-company-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .app-top-title {
+    font-size: 0.88rem;
+  }
+
+  .app-branch-pill-select {
+    max-width: 112px !important;
+    font-size: 0.7rem !important;
+  }
+}
+
+/* Strict Print Isolation: hide all mobile app chrome */
+@media print {
+  #malik-mobile-topbar,
+  #malik-bottom-nav,
+  #malik-more-sheet,
+  #malik-more-backdrop {
+    display: none !important;
+  }
+  .main-area {
+    padding: 0 !important;
+  }
+}

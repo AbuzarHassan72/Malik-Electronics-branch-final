@@ -1,10 +1,11 @@
-const CACHE_NAME = 'malik-erp-shell-v36';
+const CACHE_NAME = 'malik-erp-shell-v37';
 const SHELL_URLS = [
   '/manifest.json',
   '/static/favicon.svg',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
-  '/static/css/base.css'
+  '/static/css/base.css',
+  '/static/css/mobile_app.css'
 ];
 
 self.addEventListener('install', (event) => {
