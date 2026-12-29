@@ -4,10 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Malik Electronic | History &amp; Roznamcha</title>
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/css/base.css">
-  <link rel="stylesheet" href="/static/css/history.css">
-  <style>.roz-preset-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.roz-day-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#0f172a;color:#fff;border-radius:10px;margin:18px 0 10px;font-weight:800}.roz-day-pills{display:flex;flex-wrap:wrap;gap:8px;font-size:.82rem;font-weight:700}.roz-table-wrap{overflow-x:auto}.roz-table{width:100%;border-collapse:collapse;font-size:.86rem}.roz-table th,.roz-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.roz-table th{background:var(--surface-2);font-size:.75rem;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}.roz-in{color:#15803d;font-weight:900}.roz-out{color:#b91c1c;font-weight:900}.roz-del-row{background:#fff1f2}@media print{.sidebar,.no-print{display:none!important}.main-area{padding:0!important}}</style>
+  <link rel="icon" href="/static/favicon.svg?v=20261229-v36" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/base.css?v=20261229-v36">
+  <link rel="stylesheet" href="/static/css/history.css?v=20261229-v36">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
@@ -21,58 +20,99 @@
     <aside class="sidebar">
       <div class="brand-card">
         <h1 class="brand-title">Malik Electronic</h1>
-        <p class="brand-subtitle">Complete Day-1 to Now Roznamcha: sales, stock-in, branch transfers, moves &amp; audit logs.</p>
+        <p class="brand-subtitle">Complete date-wise ledger of sales, stock additions, purchases, moves, branch transfers, and deletions.</p>
       </div>
-      <nav class="nav-list"></nav>
+      <nav class="nav-list">
+        <a class="nav-link" href="/dashboard"><span class="nav-dot"></span>Dashboard</a>
+        <a class="nav-link" href="/inventory"><span class="nav-dot"></span>Categories &amp; Location Management</a>
+        <a class="nav-link" href="/stocks"><span class="nav-dot"></span>Stocks</a>
+        <a class="nav-link" href="/sales"><span class="nav-dot"></span>Sales</a>
+        <a class="nav-link" href="/purchases"><span class="nav-dot"></span>Purchases</a>
+        <a class="nav-link" href="/accounts"><span class="nav-dot"></span>Accounts</a>
+        <a class="nav-link active" href="/history"><span class="nav-dot"></span>History &amp; Roznamcha</a>
+      </nav>
       <div class="sidebar-footer"><button class="btn-danger" data-logout>Logout</button></div>
     </aside>
+
     <main class="main-area">
       <header class="page-header">
         <div>
           <h1 class="page-title">History &amp; Roznamcha</h1>
-          <p class="page-subtitle" id="roz-range-subtitle">Complete date-wise record from Day 1 to today.</p>
+          <p class="page-subtitle" id="roz-range-subtitle">Complete date-wise record of every item added, sold, moved, transferred, or deleted.</p>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button class="btn-ghost small no-print" id="btn-roz-csv" type="button">Export CSV</button>
-          <button class="btn-accent small no-print" id="btn-roz-print" type="button">Print Roznamcha</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="no-print">
+          <button class="btn-ghost small" id="btn-roz-csv" type="button">Export CSV</button>
+          <button class="btn-accent small" id="btn-roz-print" type="button">Print</button>
           <div class="top-badge" data-user-name></div>
         </div>
       </header>
-      <section class="kpi-grid" id="roz-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px;"></section>
-      <section class="card no-print">
-        <div class="roz-preset-bar">
-          <button class="btn small" type="button" data-roz-preset="all">All Time (Day 1 - Now)</button>
-          <button class="btn-ghost small" type="button" data-roz-preset="today">Today</button>
-          <button class="btn-ghost small" type="button" data-roz-preset="yesterday">Yesterday</button>
-          <button class="btn-ghost small" type="button" data-roz-preset="7d">Last 7 Days</button>
-          <button class="btn-ghost small" type="button" data-roz-preset="month">This Month</button>
-          <select id="roz-scope" style="margin-left:auto;max-width:220px;"><option value="branch">Current Branch Only</option><option value="all_branches">All Branches (Combined)</option></select>
-        </div>
-        <div class="tab-strip" style="margin-bottom:14px;">
-          <button class="tab-button active" type="button" data-roz-tab="all">All Roznamcha</button>
-          <button class="tab-button" type="button" data-roz-tab="sale">Sales</button>
-          <button class="tab-button" type="button" data-roz-tab="purchase_in">Stock In / Purchases</button>
-          <button class="tab-button" type="button" data-roz-tab="branch_transfer">Branch Transfers</button>
-          <button class="tab-button" type="button" data-roz-tab="location_move">Godam / Display Moves</button>
-          <button class="tab-button" type="button" data-roz-tab="audit">All Audit &amp; Deletions</button>
-        </div>
-        <form id="roz-filter-form" class="form-stack">
-          <div class="filter-grid">
-            <div class="field"><label>Search (Model / Party / Ref / Color / Place)</label><input id="roz-search" type="text" placeholder="e.g. 9169, REF 9140, kashif, TR-..."></div>
-            <div class="field"><label>Category</label><select id="roz-category"></select></div>
-            <div class="field"><label>Start Date (Blank = Day 1)</label><input id="roz-start" type="date"></div>
-            <div class="field"><label>End Date (Blank = Now)</label><input id="roz-end" type="date"></div>
+
+      <section class="roz-filter-card no-print">
+        <div class="roz-filter-top">
+          <div class="roz-filter-heading-wrap">
+            <h2 class="roz-filter-title">Search &amp; Filter Ledger</h2>
+            <span class="roz-range-chip" id="roz-range-chip">All Time</span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-accent" type="submit">Apply Filters</button><button class="btn-ghost" type="button" id="btn-roz-reset">Reset (Day 1 to Now)</button></div>
+          <div class="roz-top-controls">
+            <select id="roz-scope" class="roz-scope-select" aria-label="Branch scope">
+              <option value="branch">Current Branch Only</option>
+              <option value="all_branches">All Branches Combined</option>
+            </select>
+            <button class="btn-ghost small" type="button" id="btn-roz-reset">Reset</button>
+          </div>
+        </div>
+
+        <form id="roz-filter-form" class="roz-filter-grid">
+          <div class="roz-field roz-field-search">
+            <label for="roz-search">Search Records</label>
+            <input id="roz-search" type="text" placeholder="Company, model, color, location, customer, supplier, or invoice...">
+          </div>
+          <div class="roz-field">
+            <label for="roz-category">Category</label>
+            <select id="roz-category"></select>
+          </div>
+          <div class="roz-field">
+            <label for="roz-start">From Date</label>
+            <input id="roz-start" type="date">
+          </div>
+          <div class="roz-field">
+            <label for="roz-end">To Date</label>
+            <input id="roz-end" type="date">
+          </div>
+          <button class="roz-apply-btn" type="submit">Apply</button>
         </form>
+
+        <div class="roz-quick-row">
+          <span class="roz-quick-label">Quick Range:</span>
+          <button class="roz-preset-chip active" type="button" data-roz-preset="all">All Time</button>
+          <button class="roz-preset-chip" type="button" data-roz-preset="today">Today</button>
+          <button class="roz-preset-chip" type="button" data-roz-preset="yesterday">Yesterday</button>
+          <button class="roz-preset-chip" type="button" data-roz-preset="7d">Last 7 Days</button>
+          <button class="roz-preset-chip" type="button" data-roz-preset="month">This Month</button>
+          <button class="roz-preset-chip" type="button" data-roz-preset="year">This Year</button>
+        </div>
+
+        <div class="roz-tabs-bar" role="tablist">
+          <button class="roz-tab-btn active" type="button" data-roz-tab="all">All Records</button>
+          <button class="roz-tab-btn" type="button" data-roz-tab="sale">Sales</button>
+          <button class="roz-tab-btn" type="button" data-roz-tab="stock_in">Stock Added</button>
+          <button class="roz-tab-btn" type="button" data-roz-tab="purchase">Purchases</button>
+          <button class="roz-tab-btn" type="button" data-roz-tab="branch_transfer">Branch Transfers</button>
+          <button class="roz-tab-btn" type="button" data-roz-tab="location_move">Location Moves</button>
+          <button class="roz-tab-btn" type="button" data-roz-tab="audit">Edits &amp; Deletions</button>
+        </div>
       </section>
-      <section class="card" style="margin-top:16px;">
-        <div class="section-title-row"><h2 class="section-title" id="roz-results-title">Date-Wise Roznamcha</h2></div>
+
+      <section class="roz-results-card">
+        <div class="roz-results-header">
+          <h2 id="roz-results-title">Date-Wise Roznamcha</h2>
+        </div>
         <div id="roz-results"></div>
       </section>
     </main>
   </div>
-  <script src="/static/js/shared.js"></script>
-  <script src="/static/js/history.js"></script>
+
+  <script src="/static/js/shared.js?v=20261229-v36"></script>
+  <script src="/static/js/history.js?v=20261229-v36"></script>
 </body>
 </html>

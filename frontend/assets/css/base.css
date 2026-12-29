@@ -2259,27 +2259,6 @@ body.login-page::after {
   font-weight: 800 !important;
   font-size: 0.8rem;
 }
-.btn-install-pwa {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 40px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(96, 165, 250, 0.45);
-  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-  color: #ffffff !important;
-  font-weight: 800;
-  font-size: 0.86rem;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.btn-install-pwa:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
-}
 @media (max-width: 960px) {
   #category-summary.auto-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;

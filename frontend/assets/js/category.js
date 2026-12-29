@@ -556,7 +556,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     event.preventDefault();
     categoryState.company = document.getElementById('category-company-filter').value;
     categoryState.series = document.getElementById('category-series-filter').value;
-    categoryState.stockStatus = document.getElementById('category-stock-filter').value;
+    const _sfEl = document.getElementById('category-stock-filter');
+    if (_sfEl) categoryState.stockStatus = _sfEl.value;
     categoryState.search = document.getElementById('category-search-input').value.trim();
     categoryState.manageKey = '';
     updateCategoryUrl();

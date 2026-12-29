@@ -13,54 +13,43 @@ function fmtIsoDate(d) {
   return o.toISOString().slice(0, 10);
 }
 
-function badgeForEvent(ev) {
-  if (ev.event_type === 'sale') {
-    return '<span class="badge success">SALE</span>';
-  }
-  if (ev.event_type === 'purchase') {
-    return '<span class="badge info">PURCHASE</span>';
-  }
-  if (ev.event_type === 'stock_in') {
-    return '<span class="badge info" style="background:#dbeafe;color:#1e40af;">STOCK IN</span>';
-  }
-  if (ev.event_type === 'branch_transfer') {
-    return `<span class="badge warning" style="background:#fef3c7;color:#92400e;">${escapeHtml(ev.label || 'TRANSFER')}</span>`;
-  }
-  if (ev.event_type === 'location_move') {
-    return '<span class="badge" style="background:#f3e8ff;color:#6b21a8;">MOVE</span>';
-  }
-  return `<span class="badge ${ev.is_destructive ? 'danger' : 'warning'}">${escapeHtml(ev.label || 'AUDIT')}</span>`;
+function typeBadgeHTML(ev) {
+  const lbl = escapeHtml(ev.label || 'Entry');
+  if (ev.event_type === 'sale') return `<span class="roz-type-badge roz-type-sale">${lbl}</span>`;
+  if (ev.event_type === 'purchase') return `<span class="roz-type-badge roz-type-purchase">${lbl}</span>`;
+  if (ev.event_type === 'stock_in') return `<span class="roz-type-badge roz-type-stock">${lbl}</span>`;
+  if (ev.event_type === 'branch_transfer') return `<span class="roz-type-badge roz-type-transfer">${lbl}</span>`;
+  if (ev.event_type === 'location_move') return `<span class="roz-type-badge roz-type-move">${lbl}</span>`;
+  if (ev.is_destructive) return `<span class="roz-type-badge roz-type-del">${lbl}</span>`;
+  return `<span class="roz-type-badge roz-type-audit">${lbl}</span>`;
 }
 
-function renderRozKPIs(s, unlocked) {
-  const wrap = document.getElementById('roz-kpis');
-  if (!wrap || !s) return;
-
-  const cards = [
-    ['Total Records', s.total_events || 0, false],
-    ['Total Stock IN', `+${s.total_units_in || 0}`, false],
-    ['Total Stock OUT', `-${s.total_units_out || 0}`, false],
-    ['Net Units (IN - OUT)', s.net_units || 0, false],
-    [`Sales (${s.sales_count || 0})`, unlocked ? UI.currencyHTML(s.sales_amount || 0) : 'Rs ****', true],
-    [`Stock In (${s.purchase_count || 0})`, `${s.purchase_units || 0} units`, false],
-    ['Branch Transfers', `${s.transfer_count || 0} (${s.transfer_units || 0} u)`, false],
-    ['Deletions / Reversals', s.deletion_count || 0, false],
-  ];
-
-  wrap.innerHTML = cards.map(([label, val, isMoney]) => `
-    <div class="kpi-box ${isMoney ? 'price-safe-box' : ''}">
-      <div class="label">${label}</div>
-      <div class="value">${val}</div>
-    </div>
-  `).join('');
-
-  const sub = document.getElementById('roz-range-subtitle');
-  if (sub) {
-    const searchNote = rozState.search ? ` | Search: "${rozState.search}"` : '';
-    sub.textContent = s.first_date
-      ? `Showing records from ${s.first_date} to ${s.last_date} (${s.total_events} total entries)${searchNote}.`
-      : `No records found for selected filters${searchNote}.`;
+function qtyBadgeHTML(ev) {
+  if (ev.event_type === 'branch_transfer') {
+    const q = ev.transfer_qty || ev.qty_in || ev.qty_out || 0;
+    const suffix = ev.qty_in ? 'received' : (ev.qty_out ? 'sent' : 'moved');
+    return `<span class="roz-qty-pill roz-qty-tr">${q} ${suffix}</span>`;
   }
+  if (ev.event_type === 'location_move') {
+    const q = ev.move_qty || 0;
+    return `<span class="roz-qty-pill roz-qty-move">${q} moved</span>`;
+  }
+  if (ev.qty_in > 0) {
+    return `<span class="roz-qty-pill roz-qty-in">Added ${ev.qty_in}</span>`;
+  }
+  if (ev.qty_out > 0) {
+    return `<span class="roz-qty-pill roz-qty-out">Sold ${ev.qty_out}</span>`;
+  }
+  return '<span class="roz-qty-pill roz-qty-na">Log</span>';
+}
+
+function renderMoneyCell(value, ev, unlocked) {
+  const isFinancial = ['sale', 'purchase', 'stock_in', 'branch_transfer'].includes(ev.event_type);
+  if (!isFinancial) return '<span style="color:#94a3b8;font-size:0.78rem;">N/A</span>';
+  if (!unlocked || value === null || value === undefined) {
+    return '<span class="roz-locked-pill">Locked</span>';
+  }
+  return UI.currencyHTML(value);
 }
 
 function renderRozResults(data) {
@@ -68,15 +57,32 @@ function renderRozResults(data) {
   const events = data?.events || [];
   const daily = data?.daily_summary || [];
   const unlocked = Boolean(data?.can_view_prices);
+  const summary = data?.summary || {};
 
   const title = document.getElementById('roz-results-title');
   if (title) {
     const extra = events.length < (data?.total_matched || 0) ? `, showing latest ${events.length}` : '';
-    title.textContent = `Date-Wise Roznamcha (${data?.total_matched || 0} records${extra})`;
+    title.textContent = `Date-Wise Roznamcha (${data?.total_matched || 0} entries${extra})`;
+  }
+
+  const chip = document.getElementById('roz-range-chip');
+  if (chip) {
+    chip.textContent = summary.first_date_label
+      ? `${summary.first_date_label} to ${summary.last_date_label}`
+      : 'No matching dates';
+  }
+
+  const sub = document.getElementById('roz-range-subtitle');
+  if (sub) {
+    const scopeTxt = rozState.scope === 'all_branches' ? 'All Branches' : 'Current Branch';
+    const searchTxt = rozState.search ? ` matching "${rozState.search}"` : '';
+    sub.textContent = summary.first_date_label
+      ? `Showing ${data?.total_matched || 0} entries for ${scopeTxt}${searchTxt} (${summary.first_date_label} to ${summary.last_date_label}, Pakistan Time).`
+      : `No entries found for ${scopeTxt}${searchTxt}.`;
   }
 
   if (!events.length) {
-    wrap.innerHTML = '<div class="empty-state">No records matched your filter. Try clearing dates, changing search text, or switching to All Branches.</div>';
+    wrap.innerHTML = '<div class="empty-state">No records matched your filter. Try clearing the search box, selecting All Time, or switching to All Branches Combined.</div>';
     return;
   }
 
@@ -92,80 +98,74 @@ function renderRozResults(data) {
 
   wrap.innerHTML = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map(dt => {
     const d = dailyMap[dt] || {};
+    const dateHeading = d.date_label || dt;
     const rows = byDate[dt].map(ev => {
-      const timeStr = (ev.timestamp || '').slice(11, 16);
-      let qtyCell = '-';
-      if (ev.event_type === 'branch_transfer') {
-        qtyCell = `<strong>${ev.qty_in ? '+' + ev.qty_in : (ev.qty_out ? '-' + ev.qty_out : ev.transfer_qty || 0)}</strong>`;
-      } else if (ev.event_type === 'location_move') {
-        qtyCell = `<strong>${ev.move_qty || 0}</strong>`;
-      } else if (ev.qty_in) {
-        qtyCell = `<span class="roz-in">+${ev.qty_in}</span>`;
-      } else if (ev.qty_out) {
-        qtyCell = `<span class="roz-out">-${ev.qty_out}</span>`;
+      const displayTime = ev.time_label || 'Time N/A';
+      const titleText = [ev.company, ev.model].filter(Boolean).join(' ').trim() || ev.label || 'Record';
+      const tags = [];
+      if (ev.category_name) tags.push(`<span class="roz-tag">${escapeHtml(ev.category_name)}</span>`);
+      if (ev.series) tags.push(`<span class="roz-tag">${escapeHtml(ev.series)}</span>`);
+      if (ev.color) tags.push(`<span class="roz-tag">Color: ${escapeHtml(ev.color)}</span>`);
+      if (ev.location && ev.event_type !== 'branch_transfer') {
+        tags.push(`<span class="roz-tag loc">${escapeHtml(ev.location)}</span>`);
       }
-
-      const rateCell = (ev.unit_rate === null || ev.unit_rate === undefined)
-        ? '-'
-        : (unlocked ? UI.currencyHTML(ev.unit_rate) : 'Rs ****');
-      const amtCell = (ev.total_amount === null || ev.total_amount === undefined)
-        ? '-'
-        : (unlocked ? UI.currencyHTML(ev.total_amount) : 'Rs ****');
-
-      const metaParts = [ev.category_name, ev.color, ev.location].filter(Boolean).map(escapeHtml).join(' · ');
+      const actionLine = ev.action_summary ? `<div class="roz-action-note">${escapeHtml(ev.action_summary)}</div>` : '';
+      const noteLine = ev.notes ? `<div class="roz-party-note">${escapeHtml(ev.notes)}</div>` : '';
 
       return `
         <tr class="${ev.is_destructive ? 'roz-del-row' : ''}">
           <td>
-            <strong>${escapeHtml(timeStr || '--')}</strong>
-            <div style="font-size:.75rem;color:var(--muted);">${escapeHtml(ev.branch_name || '')}</div>
+            <div class="roz-time-main">${escapeHtml(displayTime)}</div>
+            <div class="roz-branch-sub">${escapeHtml(ev.branch_name || '')}</div>
           </td>
           <td>
-            ${badgeForEvent(ev)}
-            <div style="font-size:.74rem;color:var(--muted);margin-top:3px;">${escapeHtml(ev.reference_no || '')}</div>
+            ${typeBadgeHTML(ev)}
+            <div class="roz-ref-sub">${escapeHtml(ev.reference_no || '')}</div>
           </td>
           <td>
-            <strong>${escapeHtml(ev.company ? ev.company + ' ' : '')}${escapeHtml(ev.model || '')}</strong>
-            <div style="font-size:.77rem;color:var(--muted);">${metaParts}</div>
+            <div class="roz-item-title">${escapeHtml(titleText)}</div>
+            ${tags.length ? `<div class="roz-tag-list">${tags.join('')}</div>` : ''}
+            ${actionLine}
           </td>
-          <td>${qtyCell}</td>
-          <td class="price-safe-box">${rateCell}</td>
-          <td class="price-safe-box"><strong>${amtCell}</strong></td>
+          <td>${qtyBadgeHTML(ev)}</td>
+          <td class="price-safe-box" style="white-space:nowrap;">${renderMoneyCell(ev.unit_rate, ev, unlocked)}</td>
+          <td class="price-safe-box" style="white-space:nowrap;font-weight:800;">${renderMoneyCell(ev.total_amount, ev, unlocked)}</td>
           <td>
-            ${escapeHtml(ev.party || '-')}
-            ${ev.notes ? `<div style="font-size:.75rem;color:var(--muted);">${escapeHtml(ev.notes)}</div>` : ''}
+            <div class="roz-party-main">${escapeHtml(ev.party || 'N/A')}</div>
+            ${noteLine}
           </td>
         </tr>
       `;
     }).join('');
 
-    const salesAmtText = unlocked && d.sales_amount ? ` (Rs ${Number(d.sales_amount).toLocaleString()})` : '';
-    const delBadge = d.deletions_count ? `<span style="color:#fca5a5;">Deleted/Rev: ${d.deletions_count}</span>` : '';
+    const dayPills = [];
+    if (d.units_in) dayPills.push(`<span class="roz-day-pill in">Added ${d.units_in}</span>`);
+    if (d.units_out) dayPills.push(`<span class="roz-day-pill out">Out ${d.units_out}</span>`);
+    if (d.sales_count) {
+      const amtTxt = unlocked && d.sales_amount ? ` (Rs ${Number(d.sales_amount).toLocaleString()})` : '';
+      dayPills.push(`<span class="roz-day-pill">Sales: ${d.sales_count}${amtTxt}</span>`);
+    }
+    if (d.transfers_count) dayPills.push(`<span class="roz-day-pill">Transfers: ${d.transfers_count}</span>`);
+    if (d.moves_count) dayPills.push(`<span class="roz-day-pill">Moves: ${d.moves_count}</span>`);
+    if (d.deletions_count) dayPills.push(`<span class="roz-day-pill del">Deleted/Reversed: ${d.deletions_count}</span>`);
 
     return `
       <div class="roz-day-block">
         <div class="roz-day-head">
-          <span>${escapeHtml(dt)}</span>
-          <div class="roz-day-pills">
-            <span>IN: +${d.units_in || 0}</span>
-            <span>OUT: -${d.units_out || 0}</span>
-            <span>Sales: ${d.sales_count || 0}${salesAmtText}</span>
-            <span>Transfers: ${d.transfers_count || 0}</span>
-            <span>Moves: ${d.moves_count || 0}</span>
-            ${delBadge}
-          </div>
+          <span class="roz-day-title">${escapeHtml(dateHeading)}</span>
+          <div class="roz-day-pills">${dayPills.join('')}</div>
         </div>
         <div class="roz-table-wrap">
           <table class="roz-table">
             <thead>
               <tr>
-                <th>Time / Branch</th>
-                <th>Type / Ref</th>
-                <th>Item / Color / Location</th>
-                <th>Qty</th>
+                <th>Time &amp; Branch</th>
+                <th>Action &amp; Ref</th>
+                <th>Product &amp; Full Details</th>
+                <th>Quantity</th>
                 <th>Rate</th>
                 <th>Total</th>
-                <th>Party / Notes</th>
+                <th>Party &amp; Notes</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
@@ -182,7 +182,7 @@ function renderRozResults(data) {
 
 async function loadRoznamcha() {
   const wrap = document.getElementById('roz-results');
-  if (wrap) wrap.innerHTML = '<div class="empty-state">Loading complete history...</div>';
+  if (wrap) wrap.innerHTML = '<div class="empty-state">Loading complete ledger...</div>';
   const q = buildQuery({
     start_date: rozState.start || undefined,
     end_date: rozState.end || undefined,
@@ -194,7 +194,6 @@ async function loadRoznamcha() {
   try {
     const data = await API.get(`/api/history/roznamcha?${q}`, { skipCache: true });
     rozState.lastData = data;
-    renderRozKPIs(data.summary, data.can_view_prices);
     renderRozResults(data);
   } catch (err) {
     if (wrap) {
@@ -210,16 +209,15 @@ function exportRozCsv() {
     return;
   }
   const cols = [
-    'date', 'timestamp', 'branch_name', 'label', 'reference_no',
-    'category_name', 'company', 'model', 'color', 'location',
-    'qty_in', 'qty_out', 'unit_rate', 'total_amount', 'party', 'notes',
+    'date_label', 'time_label', 'branch_name', 'label', 'reference_no',
+    'category_name', 'company', 'series', 'model', 'color', 'location',
+    'qty_in', 'qty_out', 'unit_rate', 'total_amount', 'party', 'action_summary', 'notes',
   ];
   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const csvLines = [cols.join(',')].concat(evs.map(e => cols.map(c => esc(e[c])).join(',')));
-  const csv = csvLines.join('\n');
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = `malik-roznamcha-${rozState.start || 'day1'}-to-${rozState.end || 'now'}.csv`;
+  a.href = URL.createObjectURL(new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `malik-roznamcha-${rozState.start || 'all'}-to-${rozState.end || 'today'}.csv`;
   a.click();
 }
 
@@ -241,8 +239,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.querySelectorAll('[data-roz-preset]').forEach(btn => {
     btn.addEventListener('click', async () => {
-      document.querySelectorAll('[data-roz-preset]').forEach(b => { b.className = 'btn-ghost small'; });
-      btn.className = 'btn small';
+      document.querySelectorAll('[data-roz-preset]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
       const p = btn.dataset.rozPreset;
       const now = new Date();
       let s = '';
@@ -257,6 +255,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         e = fmtIsoDate(now);
       } else if (p === 'month') {
         s = fmtIsoDate(new Date(now.getFullYear(), now.getMonth(), 1));
+        e = fmtIsoDate(now);
+      } else if (p === 'year') {
+        s = fmtIsoDate(new Date(now.getFullYear(), 0, 1));
         e = fmtIsoDate(now);
       }
       rozState.start = s;
@@ -281,6 +282,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById(id)?.addEventListener('change', async () => {
       rozState.start = document.getElementById('roz-start').value;
       rozState.end = document.getElementById('roz-end').value;
+      document.querySelectorAll('[data-roz-preset]').forEach(b => b.classList.remove('active'));
       await loadRoznamcha();
     });
   });
@@ -311,11 +313,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     rozState.search = '';
     rozState.categoryId = '';
     rozState.tab = 'all';
+    rozState.scope = 'branch';
     document.getElementById('roz-filter-form')?.reset();
+    document.getElementById('roz-scope').value = 'branch';
     document.querySelectorAll('[data-roz-tab]').forEach(b => b.classList.toggle('active', b.dataset.rozTab === 'all'));
-    document.querySelectorAll('[data-roz-preset]').forEach(b => {
-      b.className = b.dataset.rozPreset === 'all' ? 'btn small' : 'btn-ghost small';
-    });
+    document.querySelectorAll('[data-roz-preset]').forEach(b => b.classList.toggle('active', b.dataset.rozPreset === 'all'));
     await loadRoznamcha();
   });
 

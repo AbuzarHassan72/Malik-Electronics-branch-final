@@ -978,11 +978,11 @@ async function requireAuth() {
 
 
 // ==========================================================================
-// PWA INSTALLABLE APP CONTROLLER & MOBILE NAVIGATION POLISH
+// SERVICE WORKER REGISTRATION & MOBILE DRAWER CLOSE (NO PERMANENT INSTALL BTN)
 // ==========================================================================
-(function initMalikPWAAndMenu() {
-  if (window.__malikPwaInit) return;
-  window.__malikPwaInit = true;
+(function initMalikAppShellPolish() {
+  if (window.__malikShellPolishInit) return;
+  window.__malikShellPolishInit = true;
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -990,79 +990,9 @@ async function requireAuth() {
     });
   }
 
-  let deferredInstallPrompt = null;
-
-  function isStandaloneMode() {
-    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  }
-
-  function updateInstallButtons() {
-    const standalone = isStandaloneMode();
-    document.querySelectorAll('[data-pwa-install]').forEach(btn => {
-      btn.style.display = standalone ? 'none' : 'inline-flex';
-    });
-  }
-
-  async function triggerInstall() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      try { await deferredInstallPrompt.userChoice; } catch (_) {}
-      deferredInstallPrompt = null;
-      updateInstallButtons();
-      return;
-    }
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const msg = isIOS
-      ? 'To install on iPhone/iPad: tap the Share button in Safari, then tap "Add to Home Screen".'
-      : 'To install Malik ERP as an app: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".';
-    if (typeof UI !== 'undefined' && typeof UI.toast === 'function') {
-      UI.toast(msg, 'info');
-    } else {
-      alert(msg);
-    }
-  }
-
-  function ensureInstallButtons() {
-    if (window.location.pathname.startsWith('/login') || isStandaloneMode()) return;
-    const footer = document.querySelector('.sidebar .sidebar-footer');
-    if (footer && !footer.querySelector('[data-pwa-install]')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn-install-pwa';
-      btn.setAttribute('data-pwa-install', '1');
-      btn.innerHTML = '<span>&#128242;</span><span>Install App</span>';
-      btn.addEventListener('click', triggerInstall);
-      const logoutBtn = footer.querySelector('[data-logout]');
-      if (logoutBtn) footer.insertBefore(btn, logoutBtn);
-      else footer.appendChild(btn);
-    }
-    updateInstallButtons();
-  }
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    ensureInstallButtons();
-    updateInstallButtons();
-  });
-
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    updateInstallButtons();
-    if (typeof UI !== 'undefined' && typeof UI.toast === 'function') {
-      UI.toast('Malik Electronic ERP installed successfully!', 'success');
-    }
-  });
-
   document.addEventListener('click', (e) => {
     if (e.target.closest('.sidebar .nav-link')) {
       document.body.classList.remove('mobile-nav-open');
     }
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    ensureInstallButtons();
-    setTimeout(ensureInstallButtons, 500);
-    setTimeout(ensureInstallButtons, 1400);
   });
 })();
