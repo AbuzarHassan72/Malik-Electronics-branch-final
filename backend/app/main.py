@@ -2843,9 +2843,9 @@ def update_product(
     else:
         eff_pur = float(payload.default_purchase_price or 0)
         eff_sale = float(payload.default_sale_price or 0)
-        if added_qty > 0 and eff_pur <= 0 and old_pur > 0:
+        if eff_pur <= 0 and old_pur > 0:
             eff_pur = old_pur
-        if added_qty > 0 and eff_sale <= 0 and old_sale > 0:
+        if eff_sale <= 0 and old_sale > 0:
             eff_sale = old_sale
     execute(
         """
@@ -4985,6 +4985,15 @@ def history_roznamcha(
     bmap = {b["id"]: b["name"] for b in branches}
     events: list[dict] = []
 
+    def _shift_iso(d_str: str, days: int) -> str:
+        try:
+            return (datetime.strptime(d_str[:10], "%Y-%m-%d").date() + timedelta(days=days)).isoformat()
+        except Exception:
+            return d_str
+
+    sd_sql = _shift_iso(sd, -1) if sd else ""
+    ed_sql = _shift_iso(ed, 1) if ed else ""
+
     if evf in ("all", "purchase", "stock_in", "purchase_in"):
         cs = ["COALESCE(pe.reference_no, '') != ?", "COALESCE(pe.reference_no, '') NOT LIKE ?"]
         ps: list = ["TRANSFER-LOC", "TR-%"]
@@ -4996,10 +5005,10 @@ def history_roznamcha(
             ps.append(category_id)
         if sd:
             cs.append("pe.purchase_date >= ?")
-            ps.append(sd)
+            ps.append(sd_sql)
         if ed:
             cs.append("pe.purchase_date <= ?")
-            ps.append(ed)
+            ps.append(ed_sql)
         for r in fetch_all(
             f"""
             SELECT pe.*, p.company, p.series, p.model, p.color, p.category_id,
@@ -5074,10 +5083,10 @@ def history_roznamcha(
             ps.append(category_id)
         if sd:
             cs.append("se.sale_date >= ?")
-            ps.append(sd)
+            ps.append(sd_sql)
         if ed:
             cs.append("se.sale_date <= ?")
-            ps.append(ed)
+            ps.append(ed_sql)
         for r in fetch_all(
             f"""
             SELECT se.*, inv.invoice_number, inv.status AS invoice_status,
@@ -5146,10 +5155,10 @@ def history_roznamcha(
             ps.extend([branch_id, branch_id])
         if sd:
             cs.append("bt.transfer_date >= ?")
-            ps.append(sd)
+            ps.append(sd_sql)
         if ed:
             cs.append("bt.transfer_date <= ?")
-            ps.append(ed)
+            ps.append(ed_sql)
         cat_row = fetch_one("SELECT name FROM categories WHERE id = ?", (category_id,)) if category_id else None
         cat_norm = (cat_row.get("name") or "").strip().lower().rstrip("s") if cat_row else ""
         for r in fetch_all(
@@ -5229,10 +5238,10 @@ def history_roznamcha(
             ps.append(category_id)
         if sd:
             cs.append("pe.purchase_date >= ?")
-            ps.append(sd)
+            ps.append(sd_sql)
         if ed:
             cs.append("pe.purchase_date <= ?")
-            ps.append(ed)
+            ps.append(ed_sql)
         for r in fetch_all(
             f"""
             SELECT pe.*, p.company, p.series, p.model, p.color, p.category_id,
@@ -5283,7 +5292,9 @@ def history_roznamcha(
                 "notes": "",
             })
 
-    if evf in ("all", "audit", "activity") and not category_id:
+    if evf in ("all", "audit", "activity"):
+        audit_cat_row = fetch_one("SELECT name FROM categories WHERE id = ?", (category_id,)) if category_id else None
+        audit_cat_norm = (audit_cat_row.get("name") or "").strip().lower().rstrip("s") if audit_cat_row else ""
         cs = ["1=1"]
         ps = []
         if not all_b:
@@ -5291,10 +5302,10 @@ def history_roznamcha(
             ps.append(branch_id)
         if sd:
             cs.append("al.created_at >= ?")
-            ps.append(sd)
+            ps.append(sd_sql)
         if ed:
             cs.append("al.created_at <= ?")
-            ps.append(ed + "T23:59:59")
+            ps.append(ed_sql + "T23:59:59")
         if evf == "all":
             cs.append("(LOWER(al.action) LIKE ? OR LOWER(al.action) LIKE ? OR LOWER(al.action) LIKE ? OR LOWER(al.action) LIKE ?)")
             ps.extend(["%del%", "%rev%", "%can%", "%clos%"])
@@ -5313,6 +5324,11 @@ def history_roznamcha(
             bname = r.get("branch_name") or bmap.get(r.get("branch_id"), "")
             dt_info = _to_pkt_display(r.get("created_at"))
             parsed = _parse_audit_event_details(r.get("details") or "", r.get("entity_type") or "", r.get("action") or "", bname)
+            if audit_cat_norm:
+                p_cat = (parsed.get("category_name") or "").strip().lower().rstrip("s")
+                p_sum = (parsed.get("summary") or "").lower()
+                if p_cat != audit_cat_norm and audit_cat_norm not in p_sum:
+                    continue
             events.append({
                 "id": f"al-{r['id']}",
                 "event_type": "audit",
@@ -5359,6 +5375,11 @@ def history_roznamcha(
                 for t in tokens
             )
         ]
+
+    if sd:
+        events = [ev for ev in events if (ev.get("date") or "") >= sd]
+    if ed:
+        events = [ev for ev in events if (ev.get("date") or "") <= ed]
 
     events.sort(key=lambda ev: (ev.get("date") or "", ev.get("timestamp") or "", ev.get("id") or ""), reverse=True)
 

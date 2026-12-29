@@ -799,6 +799,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Create Multi-Item Purchase submission
   document.getElementById('purchase-entry-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (window._purCreateSubmitting) return;
+    const _pBtn = e.target.querySelector('button[type="submit"]');
+    window._purCreateOrig = _pBtn ? _pBtn.textContent : '';
+    window._purCreateBtn = _pBtn;
+    window._purCreateSubmitting = true;
+    if (_pBtn) { _pBtn.disabled = true; _pBtn.textContent = 'Saving...'; }
     const itemCards = document.querySelectorAll('.purchase-item-card');
     if (!itemCards.length) {
       alert('Please add at least one item.');
@@ -852,12 +858,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       await fetchAndRenderPurchases();
     } catch (err) {
       alert(err.message || 'Failed to record purchase.');
+    } finally {
+      window._purCreateSubmitting = false;
+      if (window._purCreateBtn) { window._purCreateBtn.disabled = false; window._purCreateBtn.textContent = window._purCreateOrig || 'Save Purchase'; }
     }
   });
 
   // Edit Purchase submission
+  let _purEditSubmitting = false;
   document.getElementById('purchase-edit-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (_purEditSubmitting) return;
+    const _editBtn = e.target.querySelector('button[type="submit"]');
+    const _editOrig = _editBtn ? _editBtn.textContent : '';
+    _purEditSubmitting = true;
+    if (_editBtn) { _editBtn.disabled = true; _editBtn.textContent = 'Saving...'; }
     const purchaseId = document.getElementById('edit-purchase-id').value;
     const itemRows = document.querySelectorAll('#edit-modal-items-body tr');
 
@@ -887,6 +902,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       await fetchAndRenderPurchases();
     } catch (err) {
       alert(err.message || 'Failed to update purchase.');
+    } finally {
+      _purEditSubmitting = false;
+      if (_editBtn) { _editBtn.disabled = false; _editBtn.textContent = _editOrig || 'Save Changes'; }
     }
   });
 

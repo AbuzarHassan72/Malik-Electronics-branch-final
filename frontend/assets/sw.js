@@ -1,4 +1,4 @@
-const CACHE_NAME = 'malik-erp-shell-v39';
+const CACHE_NAME = 'malik-erp-shell-v40';
 const SHELL_URLS = [
   '/manifest.json',
   '/static/favicon.svg',

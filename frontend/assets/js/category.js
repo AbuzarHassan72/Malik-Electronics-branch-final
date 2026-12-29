@@ -231,7 +231,7 @@ function existingVariantList(master) {
               ${moveBtn}
               ${branchBtn}
               <button class="btn-ghost small" type="button" data-edit-variant="${variant.id}">Edit / Add Stock</button>
-              <button class="btn-danger small" type="button" data-delete-variant="${variant.id}" data-delete-name="${escapeHtml(variant.color || 'Standard')} (${escapeHtml(variant.location_name || '')})">Delete</button>
+              <button class="btn-danger small" type="button" data-delete-variant="${variant.id}" data-delete-name="${escapeHtml(variant.color || 'Standard')} (${escapeHtml(variant.location_name || '')})" data-delete-stock="${Number(variant.remaining_units || 0)}" data-delete-sold="${Number(variant.sold_units || 0)}">Delete</button>
             </div>
           </div>
         </article>
@@ -330,7 +330,7 @@ function renderCompanySections() {
             <!-- ENERGETIC ACTION BUTTONS -->
             <div class="category-card-actions">
               <button class="btn-cat-manage" type="button" data-manage-model="${model.key}">Manage Stock</button>
-              ${Number(model.total_stock || 0) > 0 ? `<a class="btn-cat-sales" href="${salesLink(detail.category.id, section.company, (model.variants?.[0]?.id || ''))}">Sales &amp; Invoice</a>` : '<button class="btn-ghost small disabled-sale-trigger" type="button" style="flex:1;">No Stock</button>'}
+              ${Number(model.total_stock || 0) > 0 ? `<a class="btn-cat-sales" href="${salesLink(detail.category.id, section.company, ((model.variants || []).find(v => Number(v.remaining_units || 0) > 0)?.id || model.variants?.[0]?.id || ''))}">Sales &amp; Invoice</a>` : '<button class="btn-ghost small disabled-sale-trigger" type="button" style="flex:1;">No Stock</button>'}
             </div>
             ${deleteMasterBtn}
           </article>
@@ -452,10 +452,11 @@ function openStockModal(master) {
   const stockSize = document.getElementById('stock-size');
   if (stockSize) stockSize.value = master.size || '';
   
+  const _newLocked = (typeof UI !== 'undefined' && UI.priceUnlocked === false);
   const stockPurchase = document.getElementById('stock-purchase');
-  if (stockPurchase) { stockPurchase.disabled = false; stockPurchase.placeholder = ''; stockPurchase.value = master.default_price || 0; }
+  if (stockPurchase) { stockPurchase.disabled = _newLocked; stockPurchase.placeholder = _newLocked ? 'Locked (unlock to set price)' : ''; stockPurchase.value = _newLocked ? '' : (master.default_price || 0); }
   const stockSale = document.getElementById('stock-sale');
-  if (stockSale) { stockSale.disabled = false; stockSale.placeholder = ''; stockSale.value = master.default_price || 0; }
+  if (stockSale) { stockSale.disabled = _newLocked; stockSale.placeholder = _newLocked ? 'Locked (unlock to set price)' : ''; stockSale.value = _newLocked ? '' : (master.default_price || 0); }
   
   const stockQty = document.getElementById('stock-opening-quantity');
   if (stockQty) stockQty.value = 0;
@@ -529,10 +530,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('stock-company').value = master.company;
       document.getElementById('stock-series').value = master.series || '';
       document.getElementById('stock-model-name').value = master.model;
+      const _togLocked = (typeof UI !== 'undefined' && UI.priceUnlocked === false);
       const pEl = document.getElementById('stock-purchase');
       const sEl = document.getElementById('stock-sale');
-      if (pEl) { pEl.disabled = false; pEl.placeholder = ''; pEl.value = master.default_price || 0; }
-      if (sEl) { sEl.disabled = false; sEl.placeholder = ''; sEl.value = master.default_price || 0; }
+      if (pEl) { pEl.disabled = _togLocked; pEl.placeholder = _togLocked ? 'Locked (unlock to set price)' : ''; pEl.value = _togLocked ? '' : (master.default_price || 0); }
+      if (sEl) { sEl.disabled = _togLocked; sEl.placeholder = _togLocked ? 'Locked (unlock to set price)' : ''; sEl.value = _togLocked ? '' : (master.default_price || 0); }
       document.getElementById('stock-modal-summary').innerHTML = `Creating a new color or location variant for <strong>${master.display_name}</strong>.`;
     }
   });
@@ -626,7 +628,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const branchTransferId = event.target.closest('[data-branch-transfer-variant]')?.dataset.branchTransferVariant;
     const variantId = event.target.closest('[data-edit-variant]')?.dataset.editVariant;
     const deleteVariantId = event.target.closest('[data-delete-variant]')?.dataset.deleteVariant;
-    const deleteName = event.target.closest('[data-delete-variant]')?.dataset.deleteName;
+    const _delEl = event.target.closest('[data-delete-variant]');
+    const deleteName = _delEl?.dataset.deleteName;
+    const deleteStock = Number(_delEl?.dataset.deleteStock || 0);
+    const deleteSold = Number(_delEl?.dataset.deleteSold || 0);
     
     // 1. Move Location within shop
     if (transferVariantId) {
@@ -683,7 +688,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 4. Delete variant
     if (deleteVariantId) {
-      if (!confirm(`Delete ${deleteName || 'this variant'} and all linked history?`)) return;
+      const warnExtra = (deleteStock > 0 || deleteSold > 0)
+        ? `\n\nWARNING: This variant currently has ${deleteStock} unit(s) in stock and ${deleteSold} unit(s) sold. Deleting removes ALL linked stock and invoice history permanently!`
+        : '';
+      if (!confirm(`Delete ${deleteName || 'this variant'}?${warnExtra}`)) return;
+      if (deleteStock > 0 && !confirm(`Final confirmation: permanently delete ${deleteStock} LIVE unit(s) of ${deleteName || 'this variant'}?`)) return;
       await API.delete(`/api/products/${deleteVariantId}`);
       UI.toast('Variant deleted successfully.', 'success');
       UI.closeModal('stock-modal');

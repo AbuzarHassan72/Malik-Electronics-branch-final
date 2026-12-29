@@ -453,7 +453,10 @@ function bindRowEvents(row) {
       const product = getRowProduct(row);
       if (product) {
         const available = Number(product.current_stock || 0);
-        if (qty > available && available > 0) {
+        if (available <= 0) {
+          qty = 1;
+          if (typeof UI !== 'undefined') UI.toast(`${product.model || 'Item'} is out of stock (0 available).`, 'error');
+        } else if (qty > available) {
           qty = available;
           if (typeof UI !== 'undefined') UI.toast(`Max available stock is ${available}.`, 'warning');
         }
@@ -1801,7 +1804,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (const item of validItems) {
       const p = salesProducts.find(x => String(x.id) === String(item.productId));
       const avail = Number(p?.current_stock ?? 0);
-      if (avail > 0 && Number(item.qty) > avail) {
+      if (avail <= 0) {
+        UI.toast(`${p?.model || 'Selected item'} is out of stock (0 available).`, 'error');
+        return;
+      }
+      if (Number(item.qty) > avail) {
         UI.toast(`Cannot sell ${item.qty} units of ${p.model}. Only ${avail} in stock.`, 'error');
         return;
       }
