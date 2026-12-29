@@ -684,7 +684,8 @@ const NAV_SVG_ICONS = {
   '/stocks': '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
   '/sales': '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
   '/purchases': '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
-  '/accounts': '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'
+  '/accounts': '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  '/history': '<svg class="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>'
 };
 
 function injectPriceSecurityModal() {
@@ -816,7 +817,8 @@ function setupSidebarAndHeader(appState) {
     ['/stocks', 'Stocks'],
     ['/sales', 'Sales'],
     ['/purchases', 'Purchases'],
-    ['/accounts', 'Accounts']
+    ['/accounts', 'Accounts'],
+    ['/history', 'History & Roznamcha']
   ];
 
   const simpleHeadings = {
@@ -973,3 +975,94 @@ async function requireAuth() {
     return null;
   }
 }
+
+
+// ==========================================================================
+// PWA INSTALLABLE APP CONTROLLER & MOBILE NAVIGATION POLISH
+// ==========================================================================
+(function initMalikPWAAndMenu() {
+  if (window.__malikPwaInit) return;
+  window.__malikPwaInit = true;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    });
+  }
+
+  let deferredInstallPrompt = null;
+
+  function isStandaloneMode() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function updateInstallButtons() {
+    const standalone = isStandaloneMode();
+    document.querySelectorAll('[data-pwa-install]').forEach(btn => {
+      btn.style.display = standalone ? 'none' : 'inline-flex';
+    });
+  }
+
+  async function triggerInstall() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+      deferredInstallPrompt = null;
+      updateInstallButtons();
+      return;
+    }
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const msg = isIOS
+      ? 'To install on iPhone/iPad: tap the Share button in Safari, then tap "Add to Home Screen".'
+      : 'To install Malik ERP as an app: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".';
+    if (typeof UI !== 'undefined' && typeof UI.toast === 'function') {
+      UI.toast(msg, 'info');
+    } else {
+      alert(msg);
+    }
+  }
+
+  function ensureInstallButtons() {
+    if (window.location.pathname.startsWith('/login') || isStandaloneMode()) return;
+    const footer = document.querySelector('.sidebar .sidebar-footer');
+    if (footer && !footer.querySelector('[data-pwa-install]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-install-pwa';
+      btn.setAttribute('data-pwa-install', '1');
+      btn.innerHTML = '<span>&#128242;</span><span>Install App</span>';
+      btn.addEventListener('click', triggerInstall);
+      const logoutBtn = footer.querySelector('[data-logout]');
+      if (logoutBtn) footer.insertBefore(btn, logoutBtn);
+      else footer.appendChild(btn);
+    }
+    updateInstallButtons();
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    ensureInstallButtons();
+    updateInstallButtons();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateInstallButtons();
+    if (typeof UI !== 'undefined' && typeof UI.toast === 'function') {
+      UI.toast('Malik Electronic ERP installed successfully!', 'success');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.sidebar .nav-link')) {
+      document.body.classList.remove('mobile-nav-open');
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ensureInstallButtons();
+    setTimeout(ensureInstallButtons, 500);
+    setTimeout(ensureInstallButtons, 1400);
+  });
+})();

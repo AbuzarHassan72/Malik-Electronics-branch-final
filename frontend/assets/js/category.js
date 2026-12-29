@@ -4,7 +4,7 @@ const categoryState = {
   locations: [],
   company: getQueryParam('company') || '',
   series: '',
-  stockStatus: 'all',
+  stockStatus: getQueryParam('stock_status') || 'in_stock',
   search: '',
   listHidden: false,
   activeMasterModel: null,
@@ -66,31 +66,79 @@ function renderSummary() {
 
   const summaryWrap = document.getElementById('category-summary');
   if (summaryWrap) {
+    const s = detail.summary || {};
+    const availUnits = Number(s.available_units || 0);
+    const inModels = Number(s.in_stock_models || 0);
+    const outModels = Number(s.out_of_stock_models || 0);
+    const totalModels = Number(s.master_models || 0);
+    const soldUnits = Number(s.sold_units || 0);
     const cards = [
-      ['Total Models', detail.summary?.master_models || 0, false],
-      ['In Stock', detail.summary?.in_stock_models || 0, false],
-      ['Out of Stock', detail.summary?.out_of_stock_models || 0, false],
-      ['Total Items', detail.summary?.available_units || 0, false],
-      ['Purchase Total', detail.summary?.purchase_value || 0, true],
-      ['Sales Total', detail.summary?.sales_value || 0, true],
-      ['Stock Value', detail.summary?.stock_value || 0, true],
+      {
+        label: 'Available Units (Physical)',
+        valHtml: `<span>${availUnits}</span>`,
+        sub: `${inModels} model${inModels === 1 ? '' : 's'} currently in stock`,
+        highlight: true,
+        money: false,
+      },
+      {
+        label: 'Active Stocked Models',
+        valHtml: `<span>${inModels}</span>`,
+        sub: outModels > 0 ? `${outModels} empty catalog (${totalModels} total)` : `${totalModels} shown in current view`,
+        highlight: false,
+        money: false,
+      },
+      {
+        label: 'Units Sold',
+        valHtml: `<span>${soldUnits}</span>`,
+        sub: 'Total billed & transferred out',
+        highlight: false,
+        money: false,
+      },
+      {
+        label: 'Current Stock Value',
+        valHtml: UI.currencyHTML(s.stock_value || 0),
+        sub: 'Value of units in shop & godam',
+        highlight: false,
+        money: true,
+      },
+      {
+        label: 'Purchase Total',
+        valHtml: UI.currencyHTML(s.purchase_value || 0),
+        sub: 'Total stock purchased value',
+        highlight: false,
+        money: true,
+      },
+      {
+        label: 'Sales Total',
+        valHtml: UI.currencyHTML(s.sales_value || 0),
+        sub: 'Total revenue generated',
+        highlight: false,
+        money: true,
+      },
     ];
 
-    summaryWrap.innerHTML = cards.map(([label, value, money]) => `
-      <div class="kpi-box price-safe-box">
-        <div class="label">${label}</div>
-        <div class="value ${money ? 'currency' : ''}">${money ? UI.currencyHTML(value) : value}</div>
+    summaryWrap.innerHTML = cards.map(c => `
+      <div class="kpi-box price-safe-box ${c.highlight ? 'kpi-primary-units' : ''}">
+        <div class="label">${c.label}</div>
+        <div class="value ${c.money ? 'currency' : ''}">${c.valHtml}</div>
+        <div class="kpi-sub">${c.sub}</div>
       </div>
     `).join('');
   }
 
   const breakdownWrap = document.getElementById('category-breakdown');
   if (breakdownWrap) {
+    const curSt = categoryState.stockStatus || 'in_stock';
     breakdownWrap.innerHTML = `
+      <div class="cat-quick-tabs" style="display:flex; gap:6px; flex-wrap:wrap; margin-right:auto;">
+        <button type="button" class="${curSt === 'in_stock' ? 'btn small' : 'btn-ghost small'}" data-quick-stock="in_stock">In Stock Only</button>
+        <button type="button" class="${curSt === 'all' ? 'btn small' : 'btn-ghost small'}" data-quick-stock="all">All Catalog Models</button>
+        <button type="button" class="${curSt === 'out_of_stock' ? 'btn small' : 'btn-ghost small'}" data-quick-stock="out_of_stock">Out of Stock Only</button>
+      </div>
       <div class="summary-pill">Companies: <strong>${(detail.company_sections || []).length}</strong></div>
-      <div class="summary-pill">Colors tracked: <strong>${(detail.colors || []).length}</strong></div>
-      <div class="summary-pill">Locations tracked: <strong>${(detail.locations || []).length}</strong></div>
-      <div class="summary-pill price-safe-box">Amount: <strong>${UI.currencyHTML(detail.summary?.stock_value || 0)}</strong></div>
+      <div class="summary-pill">Colors: <strong>${(detail.colors || []).length}</strong></div>
+      <div class="summary-pill">Locations: <strong>${(detail.locations || []).length}</strong></div>
+      <div class="summary-pill price-safe-box">Stock Value: <strong>${UI.currencyHTML(detail.summary?.stock_value || 0)}</strong></div>
     `;
   }
   if (typeof UI !== 'undefined' && typeof UI.applyPricePrivacy === 'function') {
@@ -294,7 +342,7 @@ function renderCompanySections() {
           <div class="series-group-head">
             <div>
               <h4 class="series-group-title">${escapeHtml(seriesSection.series || 'Unspecified Series')}</h4>
-              <div class="record-meta"><span>${seriesSection.model_count} models</span><span>${seriesSection.in_stock_count} in stock</span><span>${seriesSection.out_of_stock_count} out of stock</span><span>${seriesSection.available_units} units</span></div>
+              <div class="record-meta"><span class="meta-units-pill">${seriesSection.available_units} Units in Stock</span><span>${seriesSection.in_stock_count} active model${seriesSection.in_stock_count === 1 ? '' : 's'}</span>${seriesSection.out_of_stock_count > 0 ? `<span>${seriesSection.out_of_stock_count} empty catalog</span>` : ''}</div>
             </div>
             <div class="price-safe-box section-banner-amount">${UI.currencyHTML(seriesSection.stock_value)}</div>
           </div>
@@ -312,7 +360,7 @@ function renderCompanySections() {
             ${companyLogoHTML(section.company, 'medium', section.image_path)}
             <div>
               <h3 class="section-title">${section.title}</h3>
-              <div class="record-meta"><span>${section.in_stock_count} in stock</span><span>${section.out_of_stock_count} out of stock</span><span>${section.available_units} units</span></div>
+              <div class="record-meta"><span class="meta-units-pill">${section.available_units} Units Available</span><span>${section.in_stock_count} active model${section.in_stock_count === 1 ? '' : 's'}</span>${section.out_of_stock_count > 0 ? `<span>${section.out_of_stock_count} empty catalog</span>` : ''}</div>
             </div>
           </div>
           <div class="price-safe-box section-banner-amount">${UI.currencyHTML(section.stock_value)}</div>
@@ -405,10 +453,9 @@ function openStockModal(master) {
   if (stockSize) stockSize.value = master.size || '';
   
   const stockPurchase = document.getElementById('stock-purchase');
-  if (stockPurchase) stockPurchase.value = master.default_price || 0;
-  
+  if (stockPurchase) { stockPurchase.disabled = false; stockPurchase.placeholder = ''; stockPurchase.value = master.default_price || 0; }
   const stockSale = document.getElementById('stock-sale');
-  if (stockSale) stockSale.value = master.default_price || 0;
+  if (stockSale) { stockSale.disabled = false; stockSale.placeholder = ''; stockSale.value = master.default_price || 0; }
   
   const stockQty = document.getElementById('stock-opening-quantity');
   if (stockQty) stockQty.value = 0;
@@ -428,8 +475,11 @@ function fillVariantForEdit(variant) {
   document.getElementById('stock-location').value = variant.location_id || '';
   document.getElementById('stock-color').value = variant.color || '';
   document.getElementById('stock-min').value = variant.min_stock || 0;
-  document.getElementById('stock-purchase').value = variant.default_purchase_price || variant.last_purchase_price || 0;
-  document.getElementById('stock-sale').value = variant.default_sale_price || 0;
+  const pIn = document.getElementById('stock-purchase');
+  const sIn = document.getElementById('stock-sale');
+  const locked = variant.can_view_prices === false || variant.default_purchase_price === null;
+  if (pIn) { pIn.disabled = locked; pIn.placeholder = locked ? 'Locked (existing price kept)' : ''; pIn.value = locked ? '' : (variant.default_purchase_price || variant.last_purchase_price || 0); }
+  if (sIn) { sIn.disabled = locked; sIn.placeholder = locked ? 'Locked (existing price kept)' : ''; sIn.value = locked ? '' : (variant.default_sale_price || variant.last_sale_price || 0); }
   document.getElementById('stock-opening-quantity').value = 0;
   document.getElementById('stock-notes').value = variant.notes || '';
   
@@ -479,10 +529,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('stock-company').value = master.company;
       document.getElementById('stock-series').value = master.series || '';
       document.getElementById('stock-model-name').value = master.model;
-      document.getElementById('stock-purchase').value = master.default_price || 0;
-      document.getElementById('stock-sale').value = master.default_price || 0;
+      const pEl = document.getElementById('stock-purchase');
+      const sEl = document.getElementById('stock-sale');
+      if (pEl) { pEl.disabled = false; pEl.placeholder = ''; pEl.value = master.default_price || 0; }
+      if (sEl) { sEl.disabled = false; sEl.placeholder = ''; sEl.value = master.default_price || 0; }
       document.getElementById('stock-modal-summary').innerHTML = `Creating a new color or location variant for <strong>${master.display_name}</strong>.`;
     }
+  });
+
+  document.getElementById('category-breakdown')?.addEventListener('click', async (event) => {
+    const qBtn = event.target.closest('[data-quick-stock]');
+    if (!qBtn) return;
+    categoryState.stockStatus = qBtn.dataset.quickStock || 'in_stock';
+    const sf = document.getElementById('category-stock-filter');
+    if (sf) sf.value = categoryState.stockStatus;
+    updateCategoryUrl();
+    await refreshCategoryPage();
   });
 
   document.getElementById('toggle-category-list')?.addEventListener('click', () => {
@@ -513,6 +575,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       UI.closeModal('master-model-modal');
       categoryState.company = document.getElementById('master-company').value;
+      categoryState.stockStatus = 'all';
       updateCategoryUrl();
       await refreshCategoryPage();
       UI.toast('Master model created successfully.', 'success');
@@ -684,10 +747,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Submit Variant Update / Creation Form (Add new machines to existing variant)
+  let stockFormSubmitting = false;
   document.getElementById('stock-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (stockFormSubmitting) return;
     const master = categoryState.activeMasterModel;
     if (!master) return;
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const origBtnText = submitBtn ? submitBtn.textContent : '';
+    stockFormSubmitting = true;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
     const productId = document.getElementById('stock-product-id').value;
     const bulkColors = document.getElementById('stock-bulk-colors').value.split(',').map(item => item.trim()).filter(Boolean);
     const color = document.getElementById('stock-color').value.trim();
@@ -727,6 +796,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       UI.toast('Stock updated successfully.', 'success');
     } catch (e) {
       alert(e.message);
+    } finally {
+      stockFormSubmitting = false;
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText || 'Save'; }
     }
   });
 

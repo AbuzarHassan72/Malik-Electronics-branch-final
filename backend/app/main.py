@@ -408,6 +408,34 @@ def stocks_page():
     return page_response("stocks.html")
 
 
+@app.get("/history")
+def history_page():
+    return page_response("history.html")
+
+
+@app.get("/manifest.json", include_in_schema=False)
+def pwa_manifest():
+    p = ASSETS_DIR / "manifest.json"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="Manifest not found.")
+    return FileResponse(p, media_type="application/manifest+json", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/sw.js", include_in_schema=False)
+def pwa_service_worker():
+    p = ASSETS_DIR / "sw.js"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="Service worker not found.")
+    return FileResponse(
+        p,
+        media_type="application/javascript",
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Service-Worker-Allowed": "/",
+        },
+    )
+
+
 CLIENT_COMPANY_FILE_MAP = {
     "anex": ["an", "anex"],
     "asia": ["asia"],
@@ -2794,16 +2822,31 @@ def create_product_batch(
 def update_product(
     product_id: int,
     payload: ProductUpdate,
+    request: Request,
     current_user: Annotated[dict, Depends(require_ready_user)],
     branch_id: Annotated[int, Depends(require_active_branch)],
 ):
-    _product_exists(product_id, branch_id=branch_id)
+    existing = _product_exists(product_id, branch_id=branch_id)
     _category_exists(payload.category_id, branch_id=branch_id)
     _location_exists(payload.location_id, branch_id=branch_id)
     where_clause, params = product_duplicate_clause(payload, branch_id=branch_id)
     conflict = fetch_one(f"SELECT id FROM products WHERE {where_clause} AND id != ?", params + (product_id,))
     if conflict:
         raise HTTPException(status_code=400, detail="Another variant in this branch already uses this combination.")
+    unlocked = price_access_granted(request)
+    old_pur = float(existing.get("default_purchase_price") or 0)
+    old_sale = float(existing.get("default_sale_price") or 0)
+    added_qty = int(payload.added_quantity or 0)
+    if not unlocked:
+        eff_pur = old_pur
+        eff_sale = old_sale
+    else:
+        eff_pur = float(payload.default_purchase_price or 0)
+        eff_sale = float(payload.default_sale_price or 0)
+        if added_qty > 0 and eff_pur <= 0 and old_pur > 0:
+            eff_pur = old_pur
+        if added_qty > 0 and eff_sale <= 0 and old_sale > 0:
+            eff_sale = old_sale
     execute(
         """
         UPDATE products
@@ -2812,30 +2855,22 @@ def update_product(
         WHERE id = ? AND branch_id = ?
         """,
         (
-            payload.category_id,
-            payload.location_id,
-            payload.series.strip(),
-            payload.model.strip(),
-            canonical_company_name(payload.company),
-            payload.color.strip(),
-            payload.size.strip(),
-            payload.image_path.strip(),
-            payload.min_stock,
-            payload.default_purchase_price,
-            payload.default_sale_price,
-            payload.notes.strip(),
-            payload.active,
-            now_iso(),
-            product_id,
-            branch_id,
+            payload.category_id, payload.location_id, payload.series.strip(), payload.model.strip(),
+            canonical_company_name(payload.company), payload.color.strip(), payload.size.strip(), payload.image_path.strip(),
+            payload.min_stock, eff_pur, eff_sale, payload.notes.strip(), payload.active, now_iso(), product_id, branch_id,
         ),
     )
-    if int(payload.added_quantity or 0) > 0:
-        create_opening_purchase_entry(product_id, int(payload.added_quantity or 0), float(payload.default_purchase_price or 0), current_user["username"], note="Additional stock", branch_id=branch_id)
+    if unlocked and eff_pur > 0 and eff_pur != old_pur and added_qty == 0:
+        latest_op = fetch_one("SELECT id, quantity FROM purchase_entries WHERE product_id = ? AND branch_id = ? AND reference_no = 'OPENING' ORDER BY id DESC LIMIT 1", (product_id, branch_id))
+        if latest_op:
+            execute("UPDATE purchase_entries SET unit_cost = ?, updated_at = ? WHERE id = ?", (eff_pur, now_iso(), latest_op["id"]))
+            execute("UPDATE account_transactions SET amount = ?, updated_at = ? WHERE purchase_id = ? AND branch_id = ?", (round(float(latest_op["quantity"] or 0) * eff_pur, 2), now_iso(), latest_op["id"], branch_id))
         recalculate_sale_costs(product_id)
-    log_activity(current_user["username"], "product", "updated", f"Product #{product_id} updated (Added: {payload.added_quantity or 0} units).", product_id, branch_id=branch_id)
+    if added_qty > 0:
+        create_opening_purchase_entry(product_id, added_qty, eff_pur, current_user["username"], note="Additional stock", branch_id=branch_id)
+        recalculate_sale_costs(product_id)
+    log_activity(current_user["username"], "product", "updated", f"Product #{product_id} updated (Added: {added_qty} units, Pur: {eff_pur}, Sale: {eff_sale}).", product_id, branch_id=branch_id)
     return _product_exists(product_id, branch_id=branch_id)
-
 
 @app.delete("/api/products/{product_id}")
 def delete_product(
@@ -3161,7 +3196,7 @@ def create_purchase(
                     now_str,
                 ),
             )
-            if float(prod.get("default_purchase_price") or 0) <= 0:
+            if float(item.unit_cost or 0) > 0:
                 cursor.execute("UPDATE products SET default_purchase_price = ?, updated_at = ? WHERE id = ?", (float(item.unit_cost), now_str, target_pid))
 
     for pid in affected_pids:
@@ -3344,6 +3379,9 @@ def update_purchase(
                 )
 
     for pid in affected_pids:
+        lc = fetch_one("SELECT unit_cost FROM purchase_entries WHERE product_id = ? AND branch_id = ? AND unit_cost > 0 ORDER BY purchase_date DESC, id DESC LIMIT 1", (pid, branch_id))
+        if lc and float(lc.get("unit_cost") or 0) > 0:
+            execute("UPDATE products SET default_purchase_price = ?, updated_at = ? WHERE id = ? AND branch_id = ?", (float(lc["unit_cost"]), now_str, pid, branch_id))
         recalculate_sale_costs(pid)
 
     log_activity(current_user["username"], "purchase", "updated", f"Purchase invoice {ref_no} updated.", branch_id=branch_id)
@@ -4241,7 +4279,7 @@ def transfer_product_stock(
 
     now_str = now_iso()
     today_str = datetime.utcnow().date().isoformat()
-    cost_price = float(src.get("default_purchase_price") or 0)
+    cost_price = float(src.get("default_purchase_price") or snapshot.get("average_unit_cost") or 0)
 
     with get_db_cursor(commit=True) as (_, cursor):
         if dest_variant:
@@ -4566,7 +4604,7 @@ def execute_branch_transfer(
 
     now_str = now_iso()
     today_str = datetime.utcnow().date().isoformat()
-    cost_price = float(src_prod.get("default_purchase_price") or 0)
+    cost_price = float(src_prod.get("default_purchase_price") or snapshot.get("average_unit_cost") or 0)
     sale_price = float(src_prod.get("default_sale_price") or 0)
 
     # 1. Ensure Category exists in target branch (case/plural-insensitive matching)
@@ -4756,4 +4794,417 @@ def execute_branch_transfer(
         "matched_company": target_company_name,
         "matched_model": target_model_name,
         "destination_product_id": dst_pid,
+    }
+
+@app.get("/api/history/roznamcha")
+def history_roznamcha(
+    request: Request,
+    current_user: Annotated[dict, Depends(require_ready_user)],
+    branch_id: Annotated[int, Depends(get_current_branch_id)],
+    start_date: str | None = Query(default=None),
+    end_date: str | None = Query(default=None),
+    event_type: str = Query(default="all"),
+    scope: str = Query(default="branch"),
+    category_id: int | None = Query(default=None),
+    search: str = Query(default=""),
+    limit: int = Query(default=2000, ge=1, le=5000),
+):
+    unlocked = price_access_granted(request)
+    all_branches = (scope or "branch").strip().lower() == "all_branches"
+    ev_filter = (event_type or "all").strip().lower()
+    s_date = (start_date or "").strip()
+    e_date = (end_date or "").strip()
+    q_term = (search or "").strip().lower()
+    branches = fetch_all("SELECT id, name, status FROM branches ORDER BY id ASC")
+    b_map = {b["id"]: b["name"] for b in branches}
+    events: list[dict] = []
+
+    if ev_filter in ("all", "purchase", "stock_in", "purchase_in"):
+        conds = ["COALESCE(pe.reference_no, '') != ?", "COALESCE(pe.reference_no, '') NOT LIKE ?"]
+        params: list = ["TRANSFER-LOC", "TR-%"]
+        if not all_branches:
+            conds.append("pe.branch_id = ?")
+            params.append(branch_id)
+        if category_id:
+            conds.append("p.category_id = ?")
+            params.append(category_id)
+        if s_date:
+            conds.append("pe.purchase_date >= ?")
+            params.append(s_date)
+        if e_date:
+            conds.append("pe.purchase_date <= ?")
+            params.append(e_date)
+        p_rows = fetch_all(
+            f"""
+            SELECT pe.*, p.company, p.series, p.model, p.color, p.category_id,
+                   c.name AS category_name, l.name AS location_name, b.name AS branch_name
+            FROM purchase_entries pe
+            JOIN products p ON p.id = pe.product_id
+            LEFT JOIN categories c ON c.id = p.category_id
+            LEFT JOIN locations l ON l.id = p.location_id
+            LEFT JOIN branches b ON b.id = pe.branch_id
+            WHERE {' AND '.join(conds)}
+            ORDER BY pe.purchase_date DESC, pe.id DESC
+            """,
+            tuple(params),
+        )
+        for r in p_rows:
+            is_op = (r.get("reference_no") or "").upper() == "OPENING"
+            etype = "stock_in" if is_op else "purchase"
+            if ev_filter in ("purchase", "stock_in") and etype != ev_filter:
+                continue
+            qty = int(r.get("quantity") or 0)
+            rate = float(r.get("unit_cost") or 0)
+            events.append({
+                "id": f"pe-{r['id']}",
+                "event_type": etype,
+                "label": "Stock Added" if is_op else "Purchase",
+                "date": (r.get("purchase_date") or "")[:10],
+                "timestamp": r.get("created_at") or r.get("purchase_date") or "",
+                "branch_id": r.get("branch_id"),
+                "branch_name": r.get("branch_name") or b_map.get(r.get("branch_id"), ""),
+                "category_id": r.get("category_id"),
+                "category_name": r.get("category_name") or "",
+                "company": r.get("company") or "",
+                "series": r.get("series") or "",
+                "model": r.get("model") or "",
+                "color": r.get("color") or "Standard",
+                "location": r.get("location_name") or "Unassigned",
+                "qty_in": qty,
+                "qty_out": 0,
+                "unit_rate": rate if unlocked else None,
+                "total_amount": round(qty * rate, 2) if unlocked else None,
+                "total_profit": None,
+                "party": r.get("supplier_name") or ("Opening / Manual Stock" if is_op else "Supplier"),
+                "reference_no": r.get("reference_no") or f"PUR-{r['id']}",
+                "notes": r.get("notes") or "",
+                "product_id": r.get("product_id"),
+            })
+
+    if ev_filter in ("all", "sale"):
+        conds = ["COALESCE(se.reference_no, '') != ?", "COALESCE(se.reference_no, '') NOT LIKE ?"]
+        params = ["TRANSFER-LOC", "TR-%"]
+        if not all_branches:
+            conds.append("se.branch_id = ?")
+            params.append(branch_id)
+        if category_id:
+            conds.append("p.category_id = ?")
+            params.append(category_id)
+        if s_date:
+            conds.append("se.sale_date >= ?")
+            params.append(s_date)
+        if e_date:
+            conds.append("se.sale_date <= ?")
+            params.append(e_date)
+        s_rows = fetch_all(
+            f"""
+            SELECT se.*, inv.invoice_number, inv.status AS invoice_status,
+                   p.company, p.series, p.model, p.color, p.category_id,
+                   c.name AS category_name, l.name AS location_name, b.name AS branch_name,
+                   COALESCE(ii.total_price, se.quantity * se.unit_price) AS line_total
+            FROM sale_entries se
+            JOIN products p ON p.id = se.product_id
+            LEFT JOIN categories c ON c.id = p.category_id
+            LEFT JOIN locations l ON l.id = p.location_id
+            LEFT JOIN branches b ON b.id = se.branch_id
+            LEFT JOIN invoices inv ON inv.id = se.invoice_id
+            LEFT JOIN invoice_items ii ON ii.sale_entry_id = se.id
+            WHERE {' AND '.join(conds)}
+            ORDER BY se.sale_date DESC, se.id DESC
+            """,
+            tuple(params),
+        )
+        for r in s_rows:
+            qty = int(r.get("quantity") or 0)
+            rate = float(r.get("unit_price") or 0)
+            tot = round(float(r.get("line_total") or (qty * rate)), 2)
+            prof = round(float(r.get("total_profit") or 0), 2)
+            events.append({
+                "id": f"se-{r['id']}",
+                "event_type": "sale",
+                "label": "Sale",
+                "date": (r.get("sale_date") or "")[:10],
+                "timestamp": r.get("transaction_at") or r.get("created_at") or r.get("sale_date") or "",
+                "branch_id": r.get("branch_id"),
+                "branch_name": r.get("branch_name") or b_map.get(r.get("branch_id"), ""),
+                "category_id": r.get("category_id"),
+                "category_name": r.get("category_name") or "",
+                "company": r.get("company") or "",
+                "series": r.get("series") or "",
+                "model": r.get("model") or "",
+                "color": r.get("color") or "Standard",
+                "location": r.get("location_name") or "Unassigned",
+                "qty_in": 0,
+                "qty_out": qty,
+                "unit_rate": rate if unlocked else None,
+                "total_amount": tot if unlocked else None,
+                "total_profit": prof if unlocked else None,
+                "party": r.get("customer_name") or "Walk-in Customer",
+                "reference_no": r.get("invoice_number") or r.get("reference_no") or f"SALE-{r['id']}",
+                "notes": r.get("notes") or "",
+                "product_id": r.get("product_id"),
+                "invoice_id": r.get("invoice_id"),
+            })
+
+    if ev_filter in ("all", "branch_transfer"):
+        conds = ["1=1"]
+        params = []
+        if not all_branches:
+            conds.append("(bt.from_branch_id = ? OR bt.to_branch_id = ?)")
+            params.extend([branch_id, branch_id])
+        if s_date:
+            conds.append("bt.transfer_date >= ?")
+            params.append(s_date)
+        if e_date:
+            conds.append("bt.transfer_date <= ?")
+            params.append(e_date)
+        cat_row = fetch_one("SELECT name FROM categories WHERE id = ?", (category_id,)) if category_id else None
+        cat_filter_norm = (cat_row.get("name") or "").strip().lower().rstrip("s") if cat_row else ""
+        t_rows = fetch_all(
+            f"""
+            SELECT bt.*, fb.name AS from_branch_name, tb.name AS to_branch_name
+            FROM branch_transfers bt
+            LEFT JOIN branches fb ON fb.id = bt.from_branch_id
+            LEFT JOIN branches tb ON tb.id = bt.to_branch_id
+            WHERE {' AND '.join(conds)}
+            ORDER BY bt.transfer_date DESC, bt.id DESC
+            """,
+            tuple(params),
+        )
+        for r in t_rows:
+            if cat_filter_norm and (r.get("category_name") or "").strip().lower().rstrip("s") != cat_filter_norm:
+                continue
+            qty = int(r.get("quantity") or 0)
+            rate = float(r.get("unit_cost") or 0)
+            is_out = (not all_branches) and int(r.get("from_branch_id") or 0) == branch_id
+            is_in = (not all_branches) and int(r.get("to_branch_id") or 0) == branch_id
+            route_txt = f"{r.get('from_branch_name') or ''} -> {r.get('to_branch_name') or ''}"
+            events.append({
+                "id": f"tr-{r['id']}",
+                "event_type": "branch_transfer",
+                "label": "Transfer Out" if is_out else ("Transfer In" if is_in else "Branch Transfer"),
+                "date": (r.get("transfer_date") or "")[:10],
+                "timestamp": r.get("transfer_at") or r.get("created_at") or r.get("transfer_date") or "",
+                "branch_id": r.get("from_branch_id"),
+                "branch_name": route_txt,
+                "category_id": None,
+                "category_name": r.get("category_name") or "",
+                "company": r.get("company") or "",
+                "series": r.get("series") or "",
+                "model": r.get("model") or "",
+                "color": r.get("color") or "Standard",
+                "location": route_txt,
+                "qty_in": qty if is_in else 0,
+                "qty_out": qty if is_out else 0,
+                "transfer_qty": qty,
+                "unit_rate": rate if unlocked else None,
+                "total_amount": round(qty * rate, 2) if unlocked else None,
+                "total_profit": None,
+                "party": route_txt,
+                "reference_no": r.get("reference_no") or f"TR-{r['id']}",
+                "notes": r.get("notes") or "",
+                "username": r.get("username") or "",
+            })
+
+    if ev_filter in ("all", "location_move"):
+        conds = ["pe.reference_no = ?"]
+        params = ["TRANSFER-LOC"]
+        if not all_branches:
+            conds.append("pe.branch_id = ?")
+            params.append(branch_id)
+        if category_id:
+            conds.append("p.category_id = ?")
+            params.append(category_id)
+        if s_date:
+            conds.append("pe.purchase_date >= ?")
+            params.append(s_date)
+        if e_date:
+            conds.append("pe.purchase_date <= ?")
+            params.append(e_date)
+        m_rows = fetch_all(
+            f"""
+            SELECT pe.*, p.company, p.series, p.model, p.color, p.category_id,
+                   c.name AS category_name, l.name AS location_name, b.name AS branch_name
+            FROM purchase_entries pe
+            JOIN products p ON p.id = pe.product_id
+            LEFT JOIN categories c ON c.id = p.category_id
+            LEFT JOIN locations l ON l.id = p.location_id
+            LEFT JOIN branches b ON b.id = pe.branch_id
+            WHERE {' AND '.join(conds)}
+            ORDER BY pe.purchase_date DESC, pe.id DESC
+            """,
+            tuple(params),
+        )
+        for r in m_rows:
+            qty = int(r.get("quantity") or 0)
+            events.append({
+                "id": f"mv-{r['id']}",
+                "event_type": "location_move",
+                "label": "Location Move",
+                "date": (r.get("purchase_date") or "")[:10],
+                "timestamp": r.get("created_at") or r.get("purchase_date") or "",
+                "branch_id": r.get("branch_id"),
+                "branch_name": r.get("branch_name") or b_map.get(r.get("branch_id"), ""),
+                "category_id": r.get("category_id"),
+                "category_name": r.get("category_name") or "",
+                "company": r.get("company") or "",
+                "series": r.get("series") or "",
+                "model": r.get("model") or "",
+                "color": r.get("color") or "Standard",
+                "location": f"{r.get('notes') or 'Moved'} -> {r.get('location_name') or 'Display'}",
+                "qty_in": 0,
+                "qty_out": 0,
+                "move_qty": qty,
+                "unit_rate": None,
+                "total_amount": None,
+                "total_profit": None,
+                "party": "Internal Movement",
+                "reference_no": "TRANSFER-LOC",
+                "notes": r.get("notes") or "",
+            })
+
+    if ev_filter in ("all", "audit", "activity") and not category_id:
+        conds = ["1=1"]
+        params = []
+        if not all_branches:
+            conds.append("al.branch_id = ?")
+            params.append(branch_id)
+        if s_date:
+            conds.append("al.created_at >= ?")
+            params.append(s_date)
+        if e_date:
+            conds.append("al.created_at <= ?")
+            params.append(e_date + "T23:59:59")
+        if ev_filter == "all":
+            conds.append("(LOWER(al.action) LIKE ? OR LOWER(al.action) LIKE ? OR LOWER(al.action) LIKE ? OR LOWER(al.action) LIKE ?)")
+            params.extend(["%del%", "%rev%", "%can%", "%clos%"])
+        a_rows = fetch_all(
+            f"""
+            SELECT al.*, b.name AS branch_name
+            FROM activity_logs al
+            LEFT JOIN branches b ON b.id = al.branch_id
+            WHERE {' AND '.join(conds)}
+            ORDER BY al.id DESC
+            LIMIT 1500
+            """,
+            tuple(params),
+        )
+        for r in a_rows:
+            act = (r.get("action") or "").lower()
+            is_del = any(k in act for k in ("del", "rev", "can", "clos"))
+            events.append({
+                "id": f"al-{r['id']}",
+                "event_type": "audit",
+                "label": f"{r.get('entity_type') or 'system'} - {r.get('action') or ''}",
+                "is_destructive": is_del,
+                "date": (r.get("created_at") or "")[:10],
+                "timestamp": r.get("created_at") or "",
+                "branch_id": r.get("branch_id"),
+                "branch_name": r.get("branch_name") or b_map.get(r.get("branch_id"), ""),
+                "category_id": None,
+                "category_name": r.get("entity_type") or "System",
+                "company": "",
+                "series": "",
+                "model": r.get("details") or "",
+                "color": "",
+                "location": "",
+                "qty_in": 0,
+                "qty_out": 0,
+                "unit_rate": None,
+                "total_amount": None,
+                "total_profit": None,
+                "party": r.get("username") or "System",
+                "reference_no": f"LOG-{r['id']}",
+                "notes": r.get("details") or "",
+            })
+
+    if q_term:
+        tokens = [t for t in q_term.split() if t]
+        events = [
+            ev for ev in events
+            if all(
+                t in " ".join(
+                    str(ev.get(k) or "")
+                    for k in ("date", "branch_name", "category_name", "company", "series", "model", "color", "location", "party", "reference_no", "notes", "label")
+                ).lower()
+                for t in tokens
+            )
+        ]
+
+    events.sort(key=lambda ev: (ev.get("date") or "", ev.get("timestamp") or "", ev.get("id") or ""), reverse=True)
+
+    daily_map: dict[str, dict] = {}
+    tot_in = tot_out = sales_cnt = sales_units = pur_cnt = pur_units = tr_cnt = tr_units = mv_cnt = del_cnt = 0
+    sales_amt = pur_amt = 0.0
+    for ev in events:
+        dt = ev.get("date") or "Unknown"
+        d = daily_map.setdefault(dt, {
+            "date": dt, "events": 0, "units_in": 0, "units_out": 0,
+            "sales_count": 0, "sales_amount": 0.0, "purchases_count": 0,
+            "transfers_count": 0, "moves_count": 0, "deletions_count": 0,
+        })
+        qi = int(ev.get("qty_in") or 0)
+        qo = int(ev.get("qty_out") or 0)
+        et = ev.get("event_type")
+        d["events"] += 1
+        d["units_in"] += qi
+        d["units_out"] += qo
+        tot_in += qi
+        tot_out += qo
+        if et == "sale":
+            d["sales_count"] += 1
+            sales_cnt += 1
+            sales_units += qo
+            if unlocked and ev.get("total_amount") is not None:
+                d["sales_amount"] = round(d["sales_amount"] + float(ev["total_amount"]), 2)
+                sales_amt = round(sales_amt + float(ev["total_amount"]), 2)
+        elif et in ("purchase", "stock_in"):
+            d["purchases_count"] += 1
+            pur_cnt += 1
+            pur_units += qi
+            if unlocked and ev.get("total_amount") is not None:
+                pur_amt = round(pur_amt + float(ev["total_amount"]), 2)
+        elif et == "branch_transfer":
+            d["transfers_count"] += 1
+            tr_cnt += 1
+            tr_units += int(ev.get("transfer_qty") or 0)
+        elif et == "location_move":
+            d["moves_count"] += 1
+            mv_cnt += 1
+        elif et == "audit" and ev.get("is_destructive"):
+            d["deletions_count"] += 1
+            del_cnt += 1
+
+    dates_sorted = sorted([k for k in daily_map if k != "Unknown"])
+    daily_summary = [daily_map[k] for k in sorted(daily_map, reverse=True)]
+    if not unlocked:
+        for ds in daily_summary:
+            ds["sales_amount"] = None
+
+    return {
+        "can_view_prices": unlocked,
+        "scope": "all_branches" if all_branches else "branch",
+        "branch_id": branch_id,
+        "branches": branches,
+        "total_matched": len(events),
+        "summary": {
+            "first_date": dates_sorted[0] if dates_sorted else "",
+            "last_date": dates_sorted[-1] if dates_sorted else "",
+            "total_events": len(events),
+            "total_units_in": tot_in,
+            "total_units_out": tot_out,
+            "net_units": tot_in - tot_out,
+            "sales_count": sales_cnt,
+            "sales_units": sales_units,
+            "sales_amount": sales_amt if unlocked else None,
+            "purchase_count": pur_cnt,
+            "purchase_units": pur_units,
+            "purchase_amount": pur_amt if unlocked else None,
+            "transfer_count": tr_cnt,
+            "transfer_units": tr_units,
+            "move_count": mv_cnt,
+            "deletion_count": del_cnt,
+        },
+        "daily_summary": daily_summary,
+        "events": events[:limit],
     }

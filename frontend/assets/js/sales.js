@@ -1513,15 +1513,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>
             <div style="text-align: right;">
               <span class="badge ${Number(p.current_stock) > 0 ? 'success' : 'danger'}">${Number(p.current_stock) > 0 ? `${p.current_stock} in stock` : 'Out of stock'}</span>
-              <div style="margin-top: 6px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 2px;">
-                <span style="color: var(--muted); font-size: 0.8rem;">Pur: Rs ${p.default_purchase_price || 0}</span>
-                <strong style="color: var(--blue-dark);">Sale: Rs ${p.default_sale_price || 0}</strong>
+              <div class="price-safe-box" style="margin-top: 6px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 2px;">
+                <span style="color: var(--muted); font-size: 0.8rem;">Pur: ${UI.currencyHTML(p.default_purchase_price || p.last_purchase_price || p.average_unit_cost || 0)}</span>
+                <strong style="color: var(--blue-dark);">Sale: ${UI.currencyHTML(p.default_sale_price || p.last_sale_price || 0)}</strong>
               </div>
             </div>
           </div>
         `).join('');
       }
       searchResultsEl.style.display = 'block';
+      if (typeof UI !== 'undefined' && typeof UI.applyPricePrivacy === 'function') UI.applyPricePrivacy();
     });
 
     searchResultsEl.addEventListener('click', (e) => {
@@ -1582,7 +1583,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       targetRow.productId = bestMatch.id;
-      targetRow.unitPrice = bestMatch.default_sale_price || 0;
+      targetRow.unitPrice = bestMatch.default_sale_price || bestMatch.last_sale_price || 0;
       targetRow.available = bestMatch.current_stock || 0;
       targetRow.qty = 1;
 
@@ -1803,6 +1804,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (avail > 0 && Number(item.qty) > avail) {
         UI.toast(`Cannot sell ${item.qty} units of ${p.model}. Only ${avail} in stock.`, 'error');
         return;
+      }
+    }
+    for (const item of validItems) {
+      const qty = Number(item.qty || 1), up = Number(item.unitPrice || 0);
+      if (qty > 1 && up > 0) {
+        const p = salesProducts.find(x => String(x.id) === String(item.productId));
+        const ref = Number(p?.default_sale_price || p?.last_sale_price || p?.default_purchase_price || p?.last_purchase_price || 0);
+        if (ref > 0 && up >= ref * 1.65 && up >= ref * (qty - 0.35)) {
+          if (!confirm(`Price warning for ${p?.model || 'item'}: Qty=${qty} x Unit Price Rs ${up.toLocaleString()} = Rs ${(qty*up).toLocaleString()}. Enter PER-UNIT price (approx Rs ${Math.round(up/qty).toLocaleString()}). Click Cancel to fix, or OK to continue anyway.`)) return;
+        }
       }
     }
 
