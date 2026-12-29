@@ -1288,3 +1288,448 @@ h1, h2, h3, h4,
     padding: 0 !important;
   }
 }
+
+
+/* === v39 COMPACT MODALS, CATEGORY CARDS, SALES KPIs & MASK ALIGN === */
+
+/* Global Rs **** optical alignment (desktop & mobile) */
+.currency-inline {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  line-height: 1.1 !important;
+  vertical-align: middle !important;
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+}
+.currency-inline .currency-prefix {
+  font-size: 0.72em !important;
+  font-weight: 800 !important;
+  opacity: 0.72 !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+.currency-inline .currency-amount {
+  line-height: 1.05 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.currency-inline .currency-amount.masked {
+  display: inline-block !important;
+  letter-spacing: 0.08em !important;
+  font-size: 0.86em !important;
+  transform: translateY(0.14em) !important;
+  line-height: 1 !important;
+}
+
+@media screen and (max-width: 960px) {
+  /* ------------------------------------------------------------------------
+     A. SALES / MULTI-COLUMN KPI STRIPS (.grid-4, .grid-3) -> COMPACT 2x2 GRID
+     ------------------------------------------------------------------------ */
+  .grid-4,
+  .grid-3 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    margin-bottom: 10px !important;
+    width: 100% !important;
+  }
+  .grid-4 > *, .grid-3 > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    padding: 9px 10px !important;
+    border-radius: 12px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 3px !important;
+    border: 1px solid #d5dfec !important;
+    border-left: 3.5px solid #2563eb !important;
+    background: linear-gradient(145deg, #ffffff 0%, #f1f5ff 100%) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+  }
+  .grid-4 > :nth-child(1) {
+    border-left-color: #059669 !important;
+    background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border-color: #a7f3d0 !important;
+  }
+  .grid-4 > :nth-child(1) .label,
+  .grid-4 > :nth-child(1) .kpi-label,
+  .grid-4 > :nth-child(1) .value,
+  .grid-4 > :nth-child(1) .kpi-value { color: #064e3b !important; }
+  .grid-4 > :nth-child(2) {
+    border-left-color: #2563eb !important;
+    background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border-color: #bfdbfe !important;
+  }
+  .grid-4 > :nth-child(2) .label,
+  .grid-4 > :nth-child(2) .kpi-label,
+  .grid-4 > :nth-child(2) .value,
+  .grid-4 > :nth-child(2) .kpi-value { color: #1e3a8a !important; }
+  .grid-4 > :nth-child(3) {
+    border-left-color: #4f46e5 !important;
+    background: linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%) !important;
+    border-color: #c7d2fe !important;
+  }
+  .grid-4 > :nth-child(3) .label,
+  .grid-4 > :nth-child(3) .kpi-label,
+  .grid-4 > :nth-child(3) .value,
+  .grid-4 > :nth-child(3) .kpi-value { color: #312e81 !important; }
+  .grid-4 > :nth-child(4) {
+    border-left-color: #d97706 !important;
+    background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%) !important;
+    border-color: #fde68a !important;
+  }
+  .grid-4 > :nth-child(4) .label,
+  .grid-4 > :nth-child(4) .kpi-label,
+  .grid-4 > :nth-child(4) .value,
+  .grid-4 > :nth-child(4) .kpi-value { color: #78350f !important; }
+
+  .grid-4 .label,
+  .grid-4 .kpi-label,
+  .grid-3 .label,
+  .grid-3 .kpi-label {
+    font-size: 9.5px !important;
+    font-weight: 850 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+  .grid-4 .value,
+  .grid-4 .kpi-value,
+  .grid-3 .value,
+  .grid-3 .kpi-value {
+    font-size: 16.5px !important;
+    font-weight: 900 !important;
+    line-height: 1.15 !important;
+    margin: 2px 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .grid-4 .muted,
+  .grid-4 small,
+  .grid-4 p,
+  .grid-4 .sub,
+  .grid-3 .muted,
+  .grid-3 small,
+  .grid-3 p {
+    font-size: 9.5px !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     B. DASHBOARD "CATEGORIES BY COMPANY" COMPACT CARDS (SIDE-BY-SIDE METRICS)
+     ------------------------------------------------------------------------ */
+  .company-tile-meta,
+  .category-metrics,
+  .category-stat-grid,
+  .dashboard-card-stats,
+  .metric-pair,
+  .mini-kpi-grid,
+  .mini-metrics,
+  .card-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin: 6px 0 !important;
+  }
+  
+  .company-tile-meta {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin: 6px 0 !important;
+    width: 100% !important;
+  }
+  .company-tile-meta > * {
+    padding: 6px 9px !important;
+    border-radius: 9px !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #d5dfec !important;
+  }
+
+  .record-kpis,
+  .mini-kpi-row,
+  .exec-kpi-pair,
+  .executive-metric-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    margin: 6px 0 !important;
+  }
+  .record-kpis > .kpi-box,
+  .mini-kpi-row > *,
+  .exec-metric-card {
+    padding: 6px 9px !important;
+    min-height: 0 !important;
+    border-radius: 9px !important;
+    border-left-width: 2.5px !important;
+  }
+  .record-kpis .kpi-box .value,
+  .exec-metric-val {
+    font-size: 13.5px !important;
+  }
+
+  /* Compact category card visual + action row inside Dashboard & Category */
+  .category-card .category-visual,
+  .model-browser-card .category-visual,
+  .model-brand-row > img,
+  .model-brand-row .category-thumb,
+  .model-brand-row .category-icon-box {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 9px !important;
+    object-fit: contain !important;
+    padding: 2px !important;
+  }
+  .card > p.muted,
+  .section-title-row + p,
+  .section-head + p {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    margin: 2px 0 8px !important;
+  }
+  .category-card-actions,
+  .card .inline-actions {
+    gap: 6px !important;
+    margin-top: 8px !important;
+  }
+  .btn-cat-manage,
+  .btn-cat-sales {
+    padding: 7px 10px !important;
+    font-size: 11.5px !important;
+    min-height: 32px !important;
+    border-radius: 9px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     C. COMPACT ANDROID BOTTOM SHEET MODALS + STICKY HEADER + DRAG HANDLE
+     ------------------------------------------------------------------------ */
+  .modal-backdrop.open {
+    align-items: flex-end !important;
+    padding: 0 !important;
+    background: rgba(7, 13, 31, 0.58) !important;
+    backdrop-filter: blur(2px);
+  }
+  .modal-backdrop.open .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 88vh !important;
+    max-height: 88dvh !important;
+    margin: 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    padding: 0 12px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 -10px 34px rgba(2, 6, 23, 0.3) !important;
+    border: 1px solid #cbd5e1 !important;
+    border-bottom: none !important;
+  }
+  .modal-backdrop.open .modal::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: #cbd5e1;
+    margin: 8px auto 2px;
+  }
+  .modal-backdrop.open .modal > .modal-header,
+  #dashboard-manage-modal .modal-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 25 !important;
+    background: #ffffff !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 0 9px !important;
+    margin: 0 0 8px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+  .modal-header h2,
+  .modal-header h3,
+  #dashboard-manage-modal .modal-header h2,
+  #dashboard-manage-modal .modal-header h3 {
+    font-size: 14.5px !important;
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+    color: #0b1120 !important;
+    margin: 0 !important;
+  }
+  .modal-header .muted,
+  .modal-header p {
+    font-size: 10.5px !important;
+    margin: 2px 0 0 !important;
+    color: #64748b !important;
+  }
+  .modal-header button,
+  #dashboard-manage-modal .modal-header button {
+    min-height: 28px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  /* Quick Stock Manager Summary Pills -> tight single-wrap chip strip */
+  #dashboard-manage-modal .summary-strip,
+  #dashboard-manage-modal #dashboard-manage-summary {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    margin: 0 0 8px !important;
+  }
+  #dashboard-manage-modal .summary-pill {
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    border-radius: 7px !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+  }
+  #dashboard-manage-modal .summary-pill strong {
+    font-weight: 900 !important;
+    color: #0b1120 !important;
+  }
+
+  /* Quick Stock Manager Filter Form -> tight 2-col grid (Search row 1, Stock+Apply row 2) */
+  #dashboard-manage-modal form {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 6px !important;
+    align-items: end !important;
+    margin: 0 0 8px !important;
+    padding: 8px !important;
+    border-radius: 11px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+  #dashboard-manage-modal form > .field:first-child {
+    grid-column: 1 / -1 !important;
+  }
+  #dashboard-manage-modal form > button[type="submit"] {
+    height: 35px !important;
+    min-height: 35px !important;
+    padding: 0 14px !important;
+    font-size: 11.5px !important;
+    width: auto !important;
+  }
+
+  /* Quick Stock Manager Create/Open Buttons -> neat 50/50 row */
+  #dashboard-manage-modal .inline-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin: 0 0 8px !important;
+  }
+  #dashboard-manage-modal .inline-actions > button,
+  #dashboard-manage-modal .inline-actions > a {
+    width: 100% !important;
+    min-height: 31px !important;
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+
+  /* Quick Stock Manager Model List Cards -> crisp compact layout (~82px tall) */
+  #dashboard-manage-modal .model-grid,
+  #dashboard-manage-modal .record-list,
+  #dashboard-manage-modal #dashboard-manage-list {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 7px !important;
+  }
+  #dashboard-manage-modal .record-card,
+  #dashboard-manage-modal .model-card,
+  #dashboard-manage-modal .model-browser-card,
+  #dashboard-manage-modal article {
+    padding: 8px 10px !important;
+    border-radius: 11px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  #dashboard-manage-modal article .record-title,
+  #dashboard-manage-modal article h3,
+  #dashboard-manage-modal article h4 {
+    font-size: 12.5px !important;
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+  #dashboard-manage-modal article .record-meta {
+    font-size: 10px !important;
+    margin: 2px 0 0 !important;
+    color: #64748b !important;
+  }
+  #dashboard-manage-modal article img,
+  #dashboard-manage-modal article .company-logo {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    border-radius: 8px !important;
+    object-fit: contain !important;
+  }
+  #dashboard-manage-modal article .badge {
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    padding: 2px 7px !important;
+    border-radius: 99px !important;
+    align-self: flex-start !important;
+  }
+  #dashboard-manage-modal article .badge.danger {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+    border: 1px solid #fca5a5 !important;
+  }
+  #dashboard-manage-modal article .badge.success {
+    background: #dcfce7 !important;
+    color: #166534 !important;
+    border: 1px solid #86efac !important;
+  }
+  #dashboard-manage-modal article .inline-actions {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    margin: 0 !important;
+  }
+  #dashboard-manage-modal article .inline-actions > button,
+  #dashboard-manage-modal article .inline-actions > a {
+    flex: 1 1 auto !important;
+    min-height: 29px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    border-radius: 8px !important;
+  }
+  
+  #dashboard-manage-modal .btn-ghost {
+    padding: 8px 10px !important;
+    border-radius: 11px !important;
+    gap: 5px !important;
+    margin: 0 !important;
+  }
+
+}
