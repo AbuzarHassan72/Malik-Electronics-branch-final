@@ -77,7 +77,7 @@ function renderRozResults(data) {
     const scopeTxt = rozState.scope === 'all_branches' ? 'All Branches' : 'Current Branch';
     const searchTxt = rozState.search ? ` matching "${rozState.search}"` : '';
     sub.textContent = summary.first_date_label
-      ? `Showing ${data?.total_matched || 0} entries for ${scopeTxt}${searchTxt} (${summary.first_date_label} to ${summary.last_date_label}, Pakistan Time).`
+      ? `${data?.total_matched || 0} entries · ${scopeTxt}${searchTxt} · ${summary.first_date_label} to ${summary.last_date_label} (PKT)`
       : `No entries found for ${scopeTxt}${searchTxt}.`;
   }
 
@@ -112,25 +112,29 @@ function renderRozResults(data) {
       const actionLine = ev.action_summary ? `<div class="roz-action-note">${escapeHtml(ev.action_summary)}</div>` : '';
       const noteLine = ev.notes ? `<div class="roz-party-note">${escapeHtml(ev.notes)}</div>` : '';
 
+      const rateSub = (unlocked && ev.unit_rate !== null && ev.unit_rate !== undefined && ['sale', 'purchase', 'stock_in', 'branch_transfer'].includes(ev.event_type) && ev.total_amount !== ev.unit_rate)
+        ? `<div class="roz-rate-inline">@ ${UI.currencyHTML(ev.unit_rate)}</div>`
+        : '';
+      const totalCellHtml = renderMoneyCell(ev.total_amount, ev, unlocked);
       return `
-        <tr class="${ev.is_destructive ? 'roz-del-row' : ''}">
-          <td>
+        <tr class="roz-entry-row ${ev.is_destructive ? 'roz-del-row' : ''}">
+          <td class="roz-c-time">
             <div class="roz-time-main">${escapeHtml(displayTime)}</div>
             <div class="roz-branch-sub">${escapeHtml(ev.branch_name || '')}</div>
           </td>
-          <td>
+          <td class="roz-c-type">
             ${typeBadgeHTML(ev)}
             <div class="roz-ref-sub">${escapeHtml(ev.reference_no || '')}</div>
           </td>
-          <td>
+          <td class="roz-c-item">
             <div class="roz-item-title">${escapeHtml(titleText)}</div>
             ${tags.length ? `<div class="roz-tag-list">${tags.join('')}</div>` : ''}
             ${actionLine}
           </td>
-          <td>${qtyBadgeHTML(ev)}</td>
-          <td class="price-safe-box" style="white-space:nowrap;">${renderMoneyCell(ev.unit_rate, ev, unlocked)}</td>
-          <td class="price-safe-box" style="white-space:nowrap;font-weight:800;">${renderMoneyCell(ev.total_amount, ev, unlocked)}</td>
-          <td>
+          <td class="roz-c-qty">${qtyBadgeHTML(ev)}</td>
+          <td class="roz-c-rate price-safe-box" style="white-space:nowrap;">${renderMoneyCell(ev.unit_rate, ev, unlocked)}</td>
+          <td class="roz-c-total price-safe-box" style="white-space:nowrap;font-weight:800;">${totalCellHtml}${rateSub}</td>
+          <td class="roz-c-party">
             <div class="roz-party-main">${escapeHtml(ev.party || 'N/A')}</div>
             ${noteLine}
           </td>

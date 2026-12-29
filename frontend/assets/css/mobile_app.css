@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MALIK ELECTRONIC ERP — NATIVE ANDROID / BINANCE-STYLE MOBILE SHELL (v37)
-   Loaded LAST on every page for clean mobile layout & zero horizontal scroll
+   MALIK ELECTRONIC ERP — COMPACT, SATURATED NATIVE APP DESIGN (v38)
+   Loaded LAST on every page for crisp density, rich contrast & zero overflow
    ========================================================================== */
 
 *,
@@ -9,16 +9,40 @@
   box-sizing: border-box;
 }
 
-/* Prevent horizontal overflow globally */
 html,
 body {
   width: 100% !important;
   max-width: 100% !important;
   overflow-x: clip !important;
   -webkit-text-size-adjust: 100%;
+  font-feature-settings: "tnum" 1;
 }
 
-/* Stop mid-word splitting like "Companie / s" or "Categ / ories" */
+/* Tabular crisp alignment on numbers & money */
+.kpi-box .value,
+.roz-total,
+.roz-c-total,
+.roz-c-rate,
+.total-stock-num,
+.stock-qty,
+.currency-amount,
+.exec-metric-val {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Desktop hides mobile-only inline rate subtext & mobile app chrome */
+.roz-rate-inline {
+  display: none;
+}
+
+#malik-mobile-topbar,
+#malik-bottom-nav,
+#malik-more-sheet,
+#malik-more-backdrop {
+  display: none;
+}
+
+/* Prevent broken mid-word headings everywhere */
 h1, h2, h3, h4,
 .page-title,
 .section-title,
@@ -33,33 +57,63 @@ h1, h2, h3, h4,
   hyphens: none !important;
 }
 
-/* Hide mobile-only chrome on desktop */
-#malik-mobile-topbar,
-#malik-bottom-nav,
-#malik-more-sheet,
-#malik-more-backdrop {
-  display: none;
-}
-
-/* Make History filter chips/tabs wrap cleanly on narrow & tablet screens */
+/* Clean wrapped History tabs on all widths */
 .roz-tabs-bar {
   display: flex;
   flex-wrap: wrap !important;
   overflow-x: visible !important;
-  gap: 6px !important;
+  gap: 5px !important;
 }
 
+/* Saturated button hierarchy everywhere (richer contrast than washed flat tones) */
+.btn-accent {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+  color: #0b1120 !important;
+  border: 1px solid #d97706 !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28) !important;
+  font-weight: 800 !important;
+}
+.btn-accent:hover {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+}
+
+.btn {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #1e3a8a !important;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25) !important;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #b91c1c !important;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.22) !important;
+}
+
+/* Crisp saturated History action badges */
+.roz-type-sale { background: #16a34a !important; color: #ffffff !important; }
+.roz-type-purchase { background: #2563eb !important; color: #ffffff !important; }
+.roz-type-stock { background: #0284c7 !important; color: #ffffff !important; }
+.roz-type-transfer { background: #d97706 !important; color: #ffffff !important; }
+.roz-type-move { background: #7c3aed !important; color: #ffffff !important; }
+.roz-type-del { background: #dc2626 !important; color: #ffffff !important; }
+.roz-type-audit { background: #334155 !important; color: #ffffff !important; }
+
 /* ==========================================================================
-   MOBILE & TABLET APP EXPERIENCE (<= 960px)
+   MOBILE & TABLET NATIVE APP DESIGN (<= 960px)
+   Ultra-compact, rich color saturation, sharp hierarchy, zero horizontal scroll
    ========================================================================== */
 @media screen and (max-width: 960px) {
   body {
-    background: #f1f5f9 !important;
+    background: #e8edf5 !important;
     margin: 0 !important;
     padding: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.32 !important;
   }
 
-  /* Hard-constrain containers so nothing pushes past viewport width */
+  /* Constrain every layout container */
   .app-shell,
   .main-area,
   .hero-banner,
@@ -108,12 +162,13 @@ h1, h2, h3, h4,
   }
 
   .main-area {
-    padding: 66px 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 10px calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     margin: 0 !important;
+    gap: 10px !important;
     overflow-x: clip !important;
   }
 
-  /* Prevent native controls & inputs from overflowing or zooming awkwardly */
+  /* Crisp compact form controls (app-like, never giant chunky boxes) */
   input,
   select,
   textarea {
@@ -127,30 +182,81 @@ h1, h2, h3, h4,
   input[type="tel"],
   input[type="date"],
   input[type="datetime-local"],
-  textarea {
-    font-size: 16px !important;
-  }
-
+  input[type="password"],
   select {
-    font-size: 14px !important;
+    min-height: 35px !important;
+    height: 35px !important;
+    padding: 5px 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border-radius: 9px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
   }
 
-  img {
-    max-width: 100%;
+  textarea {
+    padding: 7px 10px !important;
+    font-size: 12.5px !important;
+    border-radius: 9px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
   }
 
-  /* Hide desktop sidebar & redundant header controls on mobile */
+  input:focus,
+  select:focus,
+  textarea:focus {
+    background-color: #ffffff !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.16) !important;
+    outline: none !important;
+  }
+
+  .field {
+    gap: 3px !important;
+  }
+
+  .field label,
+  .roz-field label {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    color: #475569 !important;
+    margin: 0 !important;
+  }
+
+  /* Compact native buttons */
+  button,
+  .btn,
+  .btn-accent,
+  .btn-ghost,
+  .btn-danger,
+  .btn-dark {
+    min-height: 32px !important;
+    padding: 5px 11px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    border-radius: 9px !important;
+    line-height: 1.15 !important;
+  }
+
+  .btn-ghost {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  /* Sidebar stays off-canvas fallback */
   .sidebar {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
     bottom: 0 !important;
-    width: min(84vw, 300px) !important;
+    width: min(82vw, 290px) !important;
     z-index: 1200 !important;
     transform: translateX(-105%) !important;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
-
   body.mobile-nav-open .sidebar {
     transform: translateX(0) !important;
   }
@@ -161,7 +267,7 @@ h1, h2, h3, h4,
   }
 
   /* ------------------------------------------------------------------------
-     1. SLEEK STICKY MOBILE TOP BAR (BINANCE-STYLE, 54px)
+     1. SLEEK COMPACT TOP BAR (48px, RICH DEEP NAVY)
      ------------------------------------------------------------------------ */
   #malik-mobile-topbar {
     display: flex !important;
@@ -172,50 +278,45 @@ h1, h2, h3, h4,
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    height: calc(54px + env(safe-area-inset-top, 0px)) !important;
-    padding: env(safe-area-inset-top, 0px) 12px 0 !important;
-    background: #0b1120 !important;
+    height: calc(48px + env(safe-area-inset-top, 0px)) !important;
+    padding: env(safe-area-inset-top, 0px) 10px 0 !important;
+    background: linear-gradient(135deg, #070d1f 0%, #101e42 100%) !important;
     color: #ffffff !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
-    box-shadow: 0 2px 12px rgba(2, 6, 23, 0.22) !important;
+    border-bottom: 1.5px solid rgba(251, 191, 36, 0.28) !important;
+    box-shadow: 0 3px 14px rgba(2, 6, 23, 0.28) !important;
     z-index: 950 !important;
-    width: 100% !important;
-    max-width: 100% !important;
     overflow: hidden !important;
   }
 
   .app-top-brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     text-decoration: none;
     color: #ffffff;
     min-width: 0;
-    flex-shrink: 1;
   }
 
   .app-top-logo {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
-    border: 1.5px solid #facc15;
-    color: #facc15;
-    font-size: 0.78rem;
+    width: 27px;
+    height: 27px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border: 1.5px solid #fbbf24;
+    color: #fbbf24;
+    font-size: 11px;
     font-weight: 900;
-    letter-spacing: -0.02em;
     display: grid;
     place-items: center;
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
   }
 
   .app-top-title {
-    font-size: 0.94rem;
+    font-size: 14px;
     font-weight: 850;
     letter-spacing: -0.02em;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .app-top-actions {
@@ -228,20 +329,19 @@ h1, h2, h3, h4,
   .app-branch-pill-select {
     appearance: none;
     -webkit-appearance: none;
-    max-width: 128px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    padding: 0 22px 0 10px !important;
+    max-width: 122px !important;
+    height: 29px !important;
+    min-height: 29px !important;
+    padding: 0 20px 0 9px !important;
     border-radius: 99px !important;
-    border: 1px solid rgba(148, 163, 184, 0.35) !important;
-    background: rgba(255, 255, 255, 0.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 7px center !important;
+    border: 1px solid rgba(148, 163, 184, 0.4) !important;
+    background: rgba(30, 58, 138, 0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 6px center !important;
     color: #f8fafc !important;
-    font-size: 0.74rem !important;
-    font-weight: 700 !important;
+    font-size: 11px !important;
+    font-weight: 750 !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
-    cursor: pointer !important;
-    line-height: 30px !important;
+    line-height: 27px !important;
   }
 
   .app-branch-pill-select option {
@@ -250,33 +350,32 @@ h1, h2, h3, h4,
   }
 
   .app-lock-icon-btn {
-    width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
     padding: 0 !important;
     border-radius: 99px !important;
-    border: 1px solid rgba(250, 204, 21, 0.4) !important;
-    background: rgba(250, 204, 21, 0.14) !important;
-    color: #facc15 !important;
+    border: 1px solid rgba(251, 191, 36, 0.65) !important;
+    background: rgba(251, 191, 36, 0.2) !important;
+    color: #fde047 !important;
     display: grid !important;
     place-items: center !important;
-    cursor: pointer !important;
     flex-shrink: 0 !important;
   }
 
   .app-lock-icon-btn.unlocked {
-    border-color: rgba(74, 222, 128, 0.45) !important;
-    background: rgba(34, 197, 94, 0.18) !important;
+    border-color: rgba(74, 222, 128, 0.65) !important;
+    background: rgba(34, 197, 94, 0.24) !important;
     color: #86efac !important;
   }
 
   .app-lock-icon-btn svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 
   /* ------------------------------------------------------------------------
-     2. BINANCE-STYLE FIXED BOTTOM NAVIGATION BAR (5 SLOTS)
+     2. SLEEK BINANCE-STYLE BOTTOM NAVIGATION BAR (56px, CRISP ACTIVE BAR)
      ------------------------------------------------------------------------ */
   #malik-bottom-nav {
     display: grid !important;
@@ -286,47 +385,37 @@ h1, h2, h3, h4,
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
-    height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-    background: rgba(255, 255, 255, 0.98) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border-top: 1px solid #e2e8f0 !important;
-    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08) !important;
+    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 3px 4px calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #ffffff !important;
+    border-top: 1px solid #cbd5e1 !important;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.1) !important;
     z-index: 960 !important;
-    width: 100% !important;
-    max-width: 100% !important;
   }
 
   .bnav-item {
+    position: relative;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 3px !important;
-    padding: 4px 2px !important;
+    gap: 2px !important;
+    padding: 4px 2px 2px !important;
+    min-height: 0 !important;
     border: none !important;
     background: transparent !important;
     color: #64748b !important;
     text-decoration: none !important;
-    font-size: 0.66rem !important;
+    font-size: 10px !important;
     font-weight: 700 !important;
-    line-height: 1.1 !important;
-    cursor: pointer !important;
-    min-width: 0 !important;
+    line-height: 1 !important;
     white-space: nowrap !important;
     -webkit-tap-highlight-color: transparent;
-    transition: color 0.15s ease, transform 0.12s ease;
-  }
-
-  .bnav-item:active {
-    transform: scale(0.94);
   }
 
   .bnav-item svg {
-    width: 21px;
-    height: 21px;
-    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
   }
 
   .bnav-item.active {
@@ -334,37 +423,41 @@ h1, h2, h3, h4,
     font-weight: 850 !important;
   }
 
-  .bnav-item.active svg {
-    stroke-width: 2.35;
+  .bnav-item.active:not(.bnav-center)::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    width: 22px;
+    height: 2.5px;
+    border-radius: 99px;
+    background: #2563eb;
   }
 
-  /* Center raised POS / Sales action button (Binance-style center tab) */
   .bnav-item.bnav-center {
-    position: relative;
-    padding-bottom: 4px !important;
+    padding-bottom: 2px !important;
   }
 
   .bnav-center-fab {
-    width: 44px;
-    height: 44px;
-    margin-top: -22px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
-    color: #facc15;
-    border: 3px solid #ffffff;
-    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.35);
+    width: 39px;
+    height: 39px;
+    margin-top: -17px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #0b1120 0%, #1d4ed8 100%);
+    color: #fbbf24;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 5px 14px rgba(29, 78, 216, 0.38);
     display: grid;
     place-items: center;
     margin-bottom: 2px;
   }
 
   .bnav-item.bnav-center.active .bnav-center-fab {
-    background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
   }
 
   .bnav-center-fab svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   /* ------------------------------------------------------------------------
@@ -374,14 +467,13 @@ h1, h2, h3, h4,
     display: block !important;
     position: fixed !important;
     inset: 0 !important;
-    background: rgba(15, 23, 42, 0.5) !important;
+    background: rgba(7, 13, 31, 0.56) !important;
     backdrop-filter: blur(2px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s ease;
     z-index: 1050 !important;
   }
-
   body.more-sheet-open #malik-more-backdrop {
     opacity: 1;
     pointer-events: auto;
@@ -394,207 +486,219 @@ h1, h2, h3, h4,
     right: 0 !important;
     bottom: 0 !important;
     background: #ffffff !important;
-    border-radius: 24px 24px 0 0 !important;
-    padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
-    box-shadow: 0 -10px 36px rgba(2, 6, 23, 0.24) !important;
+    border-radius: 20px 20px 0 0 !important;
+    padding: 8px 14px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -10px 32px rgba(2, 6, 23, 0.28) !important;
     transform: translateY(105%);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 1060 !important;
-    max-height: 85vh;
+    max-height: 82vh;
     overflow-y: auto;
   }
-
   body.more-sheet-open #malik-more-sheet {
     transform: translateY(0);
   }
 
   .sheet-handle {
-    width: 40px;
+    width: 36px;
     height: 4px;
     border-radius: 99px;
     background: #cbd5e1;
-    margin: 0 auto 12px;
+    margin: 0 auto 10px;
   }
 
   .sheet-profile-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #f1f5f9;
-    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 10px;
   }
 
   .sheet-profile-left {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-width: 0;
+    gap: 9px;
   }
 
   .sheet-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: #0f172a;
-    color: #facc15;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0b1120 0%, #1e3a8a 100%);
+    color: #fbbf24;
     font-weight: 900;
-    font-size: 0.9rem;
+    font-size: 12px;
     display: grid;
     place-items: center;
-    flex-shrink: 0;
   }
 
-  .sheet-owner-name {
-    font-size: 0.95rem;
-    font-weight: 850;
-    color: #0f172a;
-    line-height: 1.2;
-  }
-
-  .sheet-owner-branch {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: #64748b;
-  }
+  .sheet-owner-name { font-size: 13px; font-weight: 850; color: #0f172a; }
+  .sheet-owner-branch { font-size: 11px; font-weight: 600; color: #64748b; }
 
   .sheet-close-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 99px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #334155;
-    font-size: 1.1rem;
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    flex-shrink: 0;
+    width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    border-radius: 99px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    font-size: 16px !important;
+    display: grid !important;
+    place-items: center !important;
   }
 
   .sheet-section-label {
-    font-size: 0.7rem;
+    font-size: 9.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: #64748b;
-    margin: 2px 0 8px;
+    margin: 2px 0 6px;
   }
 
   .sheet-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .sheet-tile {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 12px;
-    border-radius: 14px;
-    border: 1px solid #e2e8f0;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid #dbe3ef;
     background: #f8fafc;
     color: #0f172a;
     text-decoration: none;
-    font-size: 0.84rem;
+    font-size: 12px;
     font-weight: 800;
-    line-height: 1.2;
-    cursor: pointer;
-    text-align: left;
-    min-width: 0;
+    min-height: 44px;
   }
 
   .sheet-tile.active {
     background: #eff6ff;
-    border-color: #3b82f6;
-    color: #1e40af;
-  }
-
-  .sheet-tile-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    display: grid;
-    place-items: center;
+    border-color: #2563eb;
     color: #1d4ed8;
   }
 
-  .sheet-tile-icon svg {
-    width: 17px;
-    height: 17px;
+  .sheet-tile-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
   }
+  .sheet-tile-icon svg { width: 15px; height: 15px; }
 
   .sheet-branch-pills {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: 7px;
+    margin-bottom: 10px;
   }
-
   .sheet-branch-btn {
-    padding: 10px 8px;
-    border-radius: 11px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #334155;
-    font-size: 0.82rem;
-    font-weight: 750;
-    cursor: pointer;
-    text-align: center;
+    padding: 8px !important;
+    min-height: 34px !important;
+    border-radius: 9px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 11.5px !important;
+    font-weight: 750 !important;
   }
-
   .sheet-branch-btn.active {
-    background: #0f172a;
-    border-color: #0f172a;
-    color: #facc15;
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #fbbf24 !important;
   }
-
   .sheet-logout-btn {
     width: 100%;
-    padding: 11px;
-    border-radius: 12px;
-    border: 1px solid #fecaca;
-    background: #fff1f2;
-    color: #be123c;
-    font-size: 0.88rem;
-    font-weight: 800;
-    cursor: pointer;
+    min-height: 36px !important;
+    border-radius: 10px !important;
+    border: 1px solid #fca5a5 !important;
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
   }
 
   /* ------------------------------------------------------------------------
-     4. TYPOGRAPHY, HEADERS, CARDS & SECTION BANNERS (FIX ALL BROKEN WORDS)
+     4. COMPACT PAGE HEADERS & SATURATED CARDS
      ------------------------------------------------------------------------ */
   .page-header {
-    padding: 4px 2px 10px !important;
+    padding: 2px 2px 4px !important;
     margin: 0 !important;
-    gap: 4px !important;
+    gap: 2px !important;
     flex-direction: column !important;
     align-items: flex-start !important;
   }
 
   .page-title {
-    font-size: 1.38rem !important;
+    font-size: 17.5px !important;
     font-weight: 850 !important;
-    line-height: 1.18 !important;
+    line-height: 1.15 !important;
     letter-spacing: -0.025em !important;
+    color: #0b1120 !important;
     margin: 0 !important;
   }
 
   .page-subtitle {
-    font-size: 0.82rem !important;
-    line-height: 1.38 !important;
-    color: #64748b !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    color: #475569 !important;
     margin: 2px 0 0 !important;
   }
 
-  /* Stack EVERY section banner & title row vertically so headings stay 100% wide */
+  /* History page header puts CSV & Print neatly on the RIGHT of title */
+  body:has(.roz-filter-card) .page-header {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  body:has(.roz-filter-card) .page-header > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  body:has(.roz-filter-card) .page-header > div:last-child,
+  body:has(.roz-filter-card) .page-header > div.no-print {
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+  }
+  body:has(.roz-filter-card) #btn-roz-csv,
+  body:has(.roz-filter-card) #btn-roz-print {
+    min-height: 29px !important;
+    padding: 0 9px !important;
+    font-size: 10.5px !important;
+    border-radius: 7px !important;
+    white-space: nowrap !important;
+  }
+
+  .card,
+  .hero-banner,
+  .roz-filter-card,
+  .roz-results-card {
+    background: #ffffff !important;
+    border: 1px solid #d5dfec !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+    padding: 10px 11px !important;
+    border-radius: 13px !important;
+    margin-bottom: 10px !important;
+  }
+
+  /* Section banners stacked full width with tight gap */
   .section-banner,
   .section-title-row,
   .section-head,
@@ -607,317 +711,572 @@ h1, h2, h3, h4,
     flex-direction: column !important;
     align-items: stretch !important;
     justify-content: flex-start !important;
-    gap: 8px !important;
+    gap: 6px !important;
   }
 
   .section-title {
-    font-size: 1.12rem !important;
+    font-size: 14px !important;
     font-weight: 850 !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
+    color: #0b1120 !important;
     margin: 0 !important;
-    width: 100% !important;
-    white-space: normal !important;
   }
 
-  .card,
-  .hero-banner {
-    padding: 14px !important;
-    border-radius: 16px !important;
-    margin-bottom: 12px !important;
-    overflow: hidden !important;
-  }
-
-  /* Compact Hero Action Buttons (No giant stacked pills on Inventory & Stocks) */
+  /* Compact Hero Action Buttons */
   .hero-banner .inline-actions,
-  .page-header .inline-actions,
-  .card-header .inline-actions {
+  .section-banner .inline-actions {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 7px !important;
+    gap: 6px !important;
     width: 100% !important;
   }
-
   .hero-banner .inline-actions > button,
   .hero-banner .inline-actions > a,
   .section-banner .inline-actions > button,
   .section-banner .inline-actions > a,
   .section-title-row > button,
   .section-title-row > a {
-    flex: 1 1 calc(50% - 4px) !important;
-    min-height: 40px !important;
-    padding: 8px 12px !important;
-    font-size: 0.82rem !important;
-    font-weight: 800 !important;
-    border-radius: 11px !important;
-    text-align: center !important;
+    flex: 1 1 calc(50% - 3px) !important;
+    min-height: 33px !important;
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    border-radius: 9px !important;
     justify-content: center !important;
-    white-space: normal !important;
-    line-height: 1.2 !important;
+    text-align: center !important;
   }
-
   .hero-banner .inline-actions > button:last-child:nth-child(odd),
   .hero-banner .inline-actions > a:last-child:nth-child(odd),
   .section-banner .inline-actions > button:last-child:nth-child(odd) {
     flex: 1 1 100% !important;
   }
 
-  /* Crisp 2-col KPI cards on Dashboard & Category */
+  /* ------------------------------------------------------------------------
+     5. ULTRA-COMPACT, COLOR-SATURATED KPI GRIDS (DASHBOARD & CATEGORY)
+     ------------------------------------------------------------------------ */
   .auto-grid,
-  .kpi-grid {
+  .kpi-grid,
+  #category-summary.auto-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
+    gap: 7px !important;
+    margin-top: 6px !important;
   }
 
-  .kpi-box {
-    padding: 12px !important;
-    border-radius: 14px !important;
+  .kpi-box,
+  #category-summary .kpi-box {
+    padding: 9px 11px !important;
+    border-radius: 12px !important;
     min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 2px !important;
+    border: 1px solid #d5dfec !important;
+    border-left: 3.5px solid #2563eb !important;
+    background: linear-gradient(145deg, #ffffff 0%, #f1f5ff 100%) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
   }
 
   .kpi-box .label {
-    font-size: 0.7rem !important;
-    font-weight: 800 !important;
+    font-size: 9.5px !important;
+    font-weight: 850 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-    color: #64748b !important;
+    letter-spacing: 0.05em !important;
+    color: #475569 !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
   }
 
   .kpi-box .value {
-    font-size: 1.32rem !important;
+    font-size: 19px !important;
     font-weight: 900 !important;
-    line-height: 1.15 !important;
-    margin-top: 4px !important;
-    word-break: normal !important;
-    overflow-wrap: break-word !important;
+    line-height: 1.12 !important;
+    color: #0b1120 !important;
+    margin: 1px 0 0 !important;
   }
 
-  /* Crisp Company Tiles (Dashboard & Stocks) — zero overflow, crisp logo box */
-  #stocks-company-grid,
-  .company-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    width: 100% !important;
-  }
-
-  .company-tile {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 11px !important;
-    border-radius: 14px !important;
-    min-width: 0 !important;
-    text-align: left !important;
-  }
-
-  .company-tile-head,
-  .model-brand-row {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    min-width: 0 !important;
-    width: 100% !important;
-  }
-
-  .company-tile-head img,
-  .company-logo,
-  .model-brand-row img,
-  .category-visual {
-    flex-shrink: 0 !important;
-    object-fit: contain !important;
-  }
-
-  .company-tile-title {
-    font-size: 0.92rem !important;
-    font-weight: 850 !important;
+  .kpi-box .muted,
+  .kpi-box p,
+  .kpi-sub {
+    font-size: 10px !important;
     line-height: 1.2 !important;
-  }
-
-  .company-tile-meta {
-    font-size: 0.72rem !important;
-    line-height: 1.3 !important;
-    color: #64748b !important;
-  }
-
-  /* Stocks page top filter bar ("FILTER: All Companies") */
-  #stocks-all-companies-btn {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 9px 14px !important;
-    border-radius: 11px !important;
-    font-size: 0.82rem !important;
-    min-height: 38px !important;
-    white-space: nowrap !important;
-  }
-
-  .stocks-filter-row,
-  .filter-bar,
-  .summary-strip,
-  #category-breakdown {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  .summary-pill,
-  .chip {
-    font-size: 0.74rem !important;
-    padding: 4px 9px !important;
-    max-width: 100% !important;
-    white-space: normal !important;
-  }
-
-  /* Category Quick Filter Tabs (3 equal pills on one crisp row) */
-  .cat-quick-tabs {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    width: 100% !important;
-  }
-
-  .cat-quick-tabs button {
-    padding: 8px 4px !important;
-    font-size: 0.73rem !important;
-    font-weight: 800 !important;
-    border-radius: 10px !important;
-    white-space: normal !important;
-    line-height: 1.15 !important;
-    min-height: 38px !important;
-    text-align: center !important;
-  }
-
-  /* History / Roznamcha: Zero horizontal scroll on Quick Range & Tabs */
-  .roz-quick-row {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    width: 100% !important;
-  }
-
-  .roz-quick-label {
-    grid-column: 1 / -1 !important;
-    margin: 0 0 2px !important;
-  }
-
-  .roz-preset-chip {
-    width: 100% !important;
-    text-align: center !important;
-    padding: 7px 4px !important;
-    font-size: 0.74rem !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+    margin: 1px 0 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
 
-  .roz-tabs-bar {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    overflow-x: visible !important;
-    gap: 6px !important;
-    width: 100% !important;
+  /* Rich saturated color coding for Dashboard's 4 KPIs */
+  #dashboard-stats .kpi-box:nth-child(1) {
+    border-left-color: #4f46e5 !important;
+    background: linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%) !important;
+    border-color: #c7d2fe !important;
+  }
+  #dashboard-stats .kpi-box:nth-child(1) .value,
+  #dashboard-stats .kpi-box:nth-child(1) .label { color: #312e81 !important; }
+
+  #dashboard-stats .kpi-box:nth-child(2) {
+    border-left-color: #059669 !important;
+    background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border-color: #a7f3d0 !important;
+  }
+  #dashboard-stats .kpi-box:nth-child(2) .value,
+  #dashboard-stats .kpi-box:nth-child(2) .label { color: #064e3b !important; }
+
+  #dashboard-stats .kpi-box:nth-child(3) {
+    border-left-color: #2563eb !important;
+    background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border-color: #bfdbfe !important;
+  }
+  #dashboard-stats .kpi-box:nth-child(3) .value,
+  #dashboard-stats .kpi-box:nth-child(3) .label { color: #1e3a8a !important; }
+
+  #dashboard-stats .kpi-box:nth-child(4) {
+    border-left-color: #d97706 !important;
+    background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%) !important;
+    border-color: #fde68a !important;
+  }
+  #dashboard-stats .kpi-box:nth-child(4) .value,
+  #dashboard-stats .kpi-box:nth-child(4) .label { color: #78350f !important; }
+
+  /* Saturated coding for Category's 6 KPIs */
+  #category-summary .kpi-box:nth-child(1) {
+    border-left-color: #2563eb !important;
+    background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%) !important;
+  }
+  #category-summary .kpi-box:nth-child(2) {
+    border-left-color: #059669 !important;
+    background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  }
+  #category-summary .kpi-box:nth-child(3) {
+    border-left-color: #6366f1 !important;
+    background: linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%) !important;
+  }
+  #category-summary .kpi-box:nth-child(4) {
+    border-left-color: #0d9488 !important;
+    background: linear-gradient(145deg, #f0fdfa 0%, #ccfbf1 100%) !important;
+  }
+  #category-summary .kpi-box:nth-child(5) {
+    border-left-color: #d97706 !important;
+    background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%) !important;
+  }
+  #category-summary .kpi-box:nth-child(6) {
+    border-left-color: #16a34a !important;
+    background: linear-gradient(145deg, #f0fdf4 0%, #dcfce7 100%) !important;
+  }
+  #category-summary .kpi-box .value {
+    font-size: 16px !important;
   }
 
-  .roz-tab-btn {
-    padding: 6px 10px !important;
-    font-size: 0.76rem !important;
-    border: 1px solid #e2e8f0 !important;
+  /* ------------------------------------------------------------------------
+     6. COMPACT COMPANY TILES & CATEGORY CARDS
+     ------------------------------------------------------------------------ */
+  #stocks-company-grid,
+  .company-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .company-tile {
+    padding: 9px !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
     background: #f8fafc !important;
+    text-align: left !important;
   }
-
-  .roz-tab-btn.active {
-    border-color: #0f172a !important;
-    background: #0f172a !important;
-    color: #ffffff !important;
+  .company-tile.active {
+    background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border: 1.5px solid #2563eb !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16) !important;
   }
-
-  .roz-table-wrap {
-    overflow-x: visible !important;
-    width: 100% !important;
+  .company-tile-head,
+  .model-brand-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
   }
+  .company-tile-title { font-size: 12.5px !important; font-weight: 850 !important; color: #0f172a !important; }
+  .company-tile-meta { font-size: 10px !important; color: #475569 !important; line-height: 1.25 !important; }
 
-  .roz-day-head {
-    padding: 10px 12px !important;
-    gap: 6px !important;
-  }
-
-  /* Dashboard / Category Card Action Strips */
   .model-grid,
   .category-grid,
   .dashboard-category-grid {
     grid-template-columns: 1fr !important;
-    gap: 10px !important;
+    gap: 8px !important;
   }
-
   .model-browser-card,
   .category-card {
-    padding: 14px !important;
-    border-radius: 15px !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
   }
 
-  .record-meta {
-    display: flex !important;
-    flex-wrap: wrap !important;
+  .cat-quick-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    width: 100% !important;
+  }
+  .cat-quick-tabs button {
+    padding: 6px 3px !important;
+    font-size: 10.5px !important;
+    min-height: 30px !important;
+  }
+
+  #stocks-all-companies-btn {
+    width: 100% !important;
+    min-height: 32px !important;
+    padding: 6px 12px !important;
+    font-size: 11.5px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. COMPACT HISTORY FILTER CARD (NO 4-ROW BLOAT!)
+     ------------------------------------------------------------------------ */
+  .roz-filter-card {
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  .roz-filter-top {
+    padding-bottom: 7px !important;
     gap: 6px !important;
-    font-size: 0.76rem !important;
+  }
+  .roz-filter-heading-wrap {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  .roz-filter-title {
+    font-size: 12.5px !important;
+  }
+  .roz-range-chip {
+    font-size: 10px !important;
+    padding: 2px 7px !important;
+  }
+  .roz-top-controls {
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  .roz-scope-select {
+    flex: 1 1 auto !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    font-size: 11.5px !important;
+  }
+  #btn-roz-reset {
+    flex: 0 0 auto !important;
+    min-height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 11px !important;
   }
 
-  /* Prevent generic tables (Accounts / Purchases) from overflowing body */
+  .roz-filter-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-areas:
+      "search search"
+      "from to"
+      "cat apply" !important;
+    gap: 6px !important;
+    align-items: end !important;
+  }
+  .roz-filter-grid > :nth-child(1) { grid-area: search; }
+  .roz-filter-grid > :nth-child(2) { grid-area: cat; }
+  .roz-filter-grid > :nth-child(3) { grid-area: from; }
+  .roz-filter-grid > :nth-child(4) { grid-area: to; }
+  .roz-filter-grid > :nth-child(5) { grid-area: apply; }
+  .roz-apply-btn {
+    height: 35px !important;
+    min-height: 35px !important;
+    padding: 0 16px !important;
+    font-size: 12px !important;
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+    border: 1px solid #1e3a8a !important;
+    border-radius: 9px !important;
+  }
+
+  .roz-quick-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  .roz-quick-label {
+    grid-column: 1 / -1 !important;
+    font-size: 9.5px !important;
+    margin: 0 !important;
+  }
+  .roz-preset-chip {
+    padding: 5px 3px !important;
+    min-height: 26px !important;
+    font-size: 10.5px !important;
+    border-radius: 7px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    text-align: center !important;
+  }
+  .roz-preset-chip.active {
+    background: #dbeafe !important;
+    border-color: #2563eb !important;
+    color: #1e3a8a !important;
+    font-weight: 850 !important;
+  }
+
+  .roz-tabs-bar {
+    padding-top: 7px !important;
+    gap: 4px !important;
+  }
+  .roz-tab-btn {
+    padding: 5px 9px !important;
+    min-height: 27px !important;
+    font-size: 10.5px !important;
+    border-radius: 7px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+  }
+  .roz-tab-btn.active {
+    background: #0b1120 !important;
+    border-color: #0b1120 !important;
+    color: #fbbf24 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     8. BINANCE-STYLE 3-ROW TRANSACTION CARD ON MOBILE (/history)
+        Collapses 12 stacked lines into ~88px dense native app cards!
+     ------------------------------------------------------------------------ */
+  .roz-results-card {
+    padding: 9px !important;
+  }
+  .roz-results-header {
+    margin-bottom: 8px !important;
+  }
+  .roz-results-header h2 {
+    font-size: 13px !important;
+  }
+  .roz-day-block {
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    margin-bottom: 10px !important;
+  }
+  .roz-day-head {
+    padding: 7px 10px !important;
+    gap: 4px !important;
+    background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%) !important;
+  }
+  .roz-day-title {
+    font-size: 12px !important;
+  }
+  .roz-day-pills {
+    gap: 4px !important;
+  }
+  .roz-day-pill {
+    font-size: 9.5px !important;
+    padding: 2px 6px !important;
+  }
+  .roz-day-pill.in { background: #16a34a !important; color: #ffffff !important; }
+  .roz-day-pill.out { background: #dc2626 !important; color: #ffffff !important; }
+  .roz-day-pill.del { background: #991b1b !important; color: #fee2e2 !important; }
+
+  .roz-table-wrap {
+    overflow-x: visible !important;
+  }
+  .roz-table thead {
+    display: none !important;
+  }
+  .roz-table,
+  .roz-table tbody {
+    display: block !important;
+    width: 100% !important;
+  }
+  .roz-table tbody tr.roz-entry-row {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "type time qty"
+      "item item item"
+      "party party total" !important;
+    gap: 4px 7px !important;
+    align-items: center !important;
+    padding: 9px 10px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+  }
+  .roz-table tbody tr.roz-entry-row.roz-del-row {
+    background: #fef2f2 !important;
+    border-left: 3px solid #dc2626 !important;
+  }
+  .roz-table tbody tr.roz-entry-row:last-child {
+    border-bottom: none !important;
+  }
+  .roz-table tbody td {
+    display: block !important;
+    padding: 0 !important;
+    border: none !important;
+    min-width: 0 !important;
+  }
+
+  .roz-table tbody td.roz-c-type {
+    grid-area: type;
+    display: flex !important;
+    align-items: center;
+    gap: 5px;
+  }
+  .roz-type-badge {
+    font-size: 9.5px !important;
+    padding: 2px 6px !important;
+    border-radius: 5px !important;
+    letter-spacing: 0.02em;
+  }
+  .roz-ref-sub {
+    display: none !important;
+  }
+
+  .roz-table tbody td.roz-c-time {
+    grid-area: time;
+    display: flex !important;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .roz-time-main {
+    font-size: 11px !important;
+    font-weight: 750 !important;
+    color: #334155 !important;
+  }
+  .roz-branch-sub {
+    font-size: 10px !important;
+    margin: 0 !important;
+    color: #64748b !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .roz-branch-sub::before {
+    content: "· ";
+  }
+
+  .roz-table tbody td.roz-c-qty {
+    grid-area: qty;
+    justify-self: end;
+  }
+  .roz-qty-pill {
+    font-size: 10px !important;
+    padding: 2px 7px !important;
+  }
+  .roz-qty-in { background: #16a34a !important; color: #ffffff !important; }
+  .roz-qty-out { background: #dc2626 !important; color: #ffffff !important; }
+  .roz-qty-move { background: #7c3aed !important; color: #ffffff !important; }
+  .roz-qty-tr { background: #d97706 !important; color: #ffffff !important; }
+
+  .roz-table tbody td.roz-c-item {
+    grid-area: item;
+  }
+  .roz-item-title {
+    font-size: 13px !important;
+    font-weight: 850 !important;
+    color: #0b1120 !important;
+    line-height: 1.2 !important;
+  }
+  .roz-tag-list {
+    margin-top: 3px !important;
+    gap: 4px !important;
+  }
+  .roz-tag {
+    font-size: 9.5px !important;
+    padding: 1.5px 6px !important;
+    border-radius: 4px !important;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+  }
+  .roz-tag.loc {
+    background: #dbeafe !important;
+    color: #1e40af !important;
+    border-color: #93c5fd !important;
+  }
+  .roz-action-note {
+    font-size: 10.5px !important;
+    color: #475569 !important;
+    margin-top: 2px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Hide duplicate rate column on mobile — show @ rate cleanly under total when unlocked! */
+  .roz-table tbody td.roz-c-rate {
+    display: none !important;
+  }
+
+  .roz-table tbody td.roz-c-party {
+    grid-area: party;
+    padding-top: 3px !important;
+    border-top: 1px dashed #e2e8f0 !important;
+  }
+  .roz-party-main {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+  }
+  .roz-party-note {
+    font-size: 10px !important;
+    margin-top: 1px !important;
+  }
+
+  .roz-table tbody td.roz-c-total {
+    grid-area: total;
+    justify-self: end;
+    text-align: right;
+    padding-top: 3px !important;
+    border-top: 1px dashed #e2e8f0 !important;
+    font-size: 12px !important;
+    color: #0b1120 !important;
+  }
+  .roz-rate-inline {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .roz-locked-pill {
+    font-size: 9.5px !important;
+    padding: 1.5px 6px !important;
+    background: #e2e8f0 !important;
+    color: #475569 !important;
+  }
+
+  /* Generic wide tables scroll only inside wrapper, never body */
   .table-wrap,
   .table-responsive {
     width: 100% !important;
-    max-width: 100% !important;
     overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
   }
 
-  /* Stocks mobile cards — zero overflow */
   .stock-table-wrap {
-    border-radius: 14px !important;
+    border-radius: 12px !important;
     overflow: hidden !important;
-    width: 100% !important;
-    max-width: 100% !important;
   }
 }
 
-/* Android-style bottom-sheet modals on phones */
+/* Native Android Bottom-Sheet Modals */
 @media screen and (max-width: 640px) {
   .modal-backdrop.open {
     align-items: flex-end !important;
     padding: 0 !important;
   }
-
   .modal-backdrop.open .modal {
     width: 100% !important;
     max-width: 100% !important;
     max-height: 92vh !important;
     margin: 0 !important;
-    border-radius: 22px 22px 0 0 !important;
-    padding: 16px 14px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 18px 18px 0 0 !important;
+    padding: 12px 12px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
     overflow-y: auto !important;
-  }
-
-  .modal-header {
-    padding-bottom: 10px !important;
-  }
-
-  /* Tighten 2-col company tiles on ultra-narrow screens (<= 360px) */
-  #stocks-company-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .app-top-title {
-    font-size: 0.88rem;
-  }
-
-  .app-branch-pill-select {
-    max-width: 112px !important;
-    font-size: 0.7rem !important;
   }
 }
 
-/* Strict Print Isolation: hide all mobile app chrome */
 @media print {
   #malik-mobile-topbar,
   #malik-bottom-nav,
